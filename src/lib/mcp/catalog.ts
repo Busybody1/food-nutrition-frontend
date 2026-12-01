@@ -140,6 +140,10 @@ export const MCP_PAGE_FAQS: readonly FaqItem[] = [
     a: 'Yes. Ask for a food and a gram weight. The assistant calls search_foods, then calculate_portion on the food_id that search returned. The server does not store a food diary. You keep the log.',
   },
   {
+    q: 'Is this a calorie tracker MCP?',
+    a: 'It is the lookup half of one. It searches foods, scales portions, and totals meals from the catalog, but it does not store a food diary, history, or charts. Your log stays in the chat or in a file you ask the assistant to keep. Some free tracker MCPs do keep a diary; this server is for accurate numbers.',
+  },
+  {
     q: 'How do I estimate calories from a food photo?',
     a: 'Call analyze_food_photo with image_base64. JPEG, PNG, or WebP, up to 2 MB, with no data: prefix. Pasting a picture into the chat does not attach the file. A URL is not accepted.',
   },

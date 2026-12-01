@@ -47,6 +47,9 @@ const USES: { icon: MarketingIcon; title: string; description: string }[] = [
   { icon: TargetIcon, title: MCP_FEATURE_TITLES[5], description: 'Calories from age, weight, and goal.' },
 ]
 
+const INLINE_LINK_CLASS =
+  'rounded-sm font-medium text-brand-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2'
+
 const MCP_HERO_MARKS: HeroMark[] = [
   { icon: MagnifyingGlassIcon, tone: 'blue' },
   { icon: CameraIcon, tone: 'coral' },
@@ -130,6 +133,32 @@ export function McpLanding() {
           <MarketingFeatureGrid items={USES} />
         </div>
       </MarketingSheet>
+
+      <section className="marketing-canvas-pad" aria-labelledby="mcp-tracker-heading">
+        <div className="container-narrow">
+          <MarketingSectionHeader
+            id="mcp-tracker-heading"
+            title="Calorie tracker MCP: a lookup, not a diary"
+            description={
+              <>
+                Calorie MCP looks foods up. It does not store a food diary, history, or charts. Claude
+                Code or Cursor searches {FOOD_DATABASE_SIZE_LABEL}, scales the grams you ate, and adds
+                up the meal, and the totals stay in your chat or in a file you ask it to keep. You get
+                numbers from the catalog instead of the model&apos;s memory, for ${MCP_MONTHLY_USD} a month
+                or ${MCP_ANNUAL_USD} a year. See{' '}
+                <Link href="/mcp/pricing" className={INLINE_LINK_CLASS}>
+                  Calorie MCP server pricing
+                </Link>
+                . Moving off MyFitnessPal? Read{' '}
+                <Link href="/blog/myfitnesspal-alternative-claude" className={INLINE_LINK_CLASS}>
+                  how to log food in Claude instead of MyFitnessPal
+                </Link>
+                .
+              </>
+            }
+          />
+        </div>
+      </section>
 
       <MarketingSheet aria-labelledby="mcp-session-heading">
         <div className="container-narrow space-y-20 md:space-y-28">

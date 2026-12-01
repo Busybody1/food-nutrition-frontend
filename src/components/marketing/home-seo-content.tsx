@@ -105,7 +105,9 @@ const ROWS: SeoRow[] = [
         <SeoInlineLink href="/blog/best-food-nutrition-apis-2025">best food and nutrition APIs</SeoInlineLink>{' '}
         roundup, or the{' '}
         <SeoInlineLink href="/blog/edamam-api-alternative">Edamam API alternative</SeoInlineLink>{' '}
-        walkthrough for a concrete migration example with code.
+        walkthrough for a concrete migration example with code. If cost decides it, the{' '}
+        <SeoInlineLink href="/blog/free-nutrition-api">free nutrition API</SeoInlineLink> guide covers
+        what the free tier includes.
       </>
     ),
   },

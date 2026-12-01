@@ -162,6 +162,24 @@ export async function getBlogPosts(limit = 100): Promise<BlogListItem[]> {
   return page.items
 }
 
+const BLOG_LIST_PAGE_LIMIT = 100
+const BLOG_LIST_MAX_PAGES = 50
+
+export async function getAllBlogPosts(): Promise<BlogListItem[]> {
+  const bySlug = new Map<string, BlogListItem>()
+  for (let pageIndex = 0; pageIndex < BLOG_LIST_MAX_PAGES; pageIndex += 1) {
+    const page = await getBlogPostsPage({
+      limit: BLOG_LIST_PAGE_LIMIT,
+      skip: pageIndex * BLOG_LIST_PAGE_LIMIT,
+    })
+    for (const item of page.items) {
+      if (!bySlug.has(item.slug)) bySlug.set(item.slug, item)
+    }
+    if (page.items.length < BLOG_LIST_PAGE_LIMIT || bySlug.size >= page.total) break
+  }
+  return [...bySlug.values()]
+}
+
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
   const result = await fetchBlogWithRetry(`/${encodeURIComponent(slug)}`)
   if (result.kind === 'network') {

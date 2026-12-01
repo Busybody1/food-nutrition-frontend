@@ -84,7 +84,7 @@ const RESPONSE_FORMAT_FAQ =
 const PREVIEW_CARDS = [
   { slug: 'food-database-api', stage: <SearchPreviewStage /> },
   { slug: 'barcode-nutrition-api', stage: <BarcodePreviewStage /> },
-  { slug: 'nutrition-analysis-api', stage: <MacroPreviewStage /> },
+  { slug: 'nutrition-api', stage: <MacroPreviewStage /> },
 ].flatMap(({ slug, stage }) => {
   const page = getCapabilityPage(slug)
   return page ? [{ href: capabilityPath(page.slug), title: page.h1, description: page.summary, stage }] : []
@@ -107,7 +107,9 @@ export default async function HomePage() {
               title="Built for health and fitness products"
               description={
                 <>
-                  Search, barcode, and macros for mobile, web, and AI products. Catalog size,
+                  Search, barcode, and macros for mobile, web, and AI products. What each response
+                  returns and what each plan includes are on the{' '}
+                  <SeoInlineLink href="/nutrition-api">nutrition API</SeoInlineLink> page. Catalog size,
                   authentication, and the no-download rule are on the{' '}
                   <SeoInlineLink href="/food-database-api">food database API</SeoInlineLink> page.
                 </>

@@ -66,6 +66,7 @@ const nextConfig = {
       { source: '/register', destination: '/auth/register', permanent: true },
 
       { source: '/blog/free-food-apis-2025', destination: '/blog/free-food-apis', permanent: true },
+      { source: '/blog/nutrition-api-for-developers', destination: '/nutrition-api', permanent: true },
 
       // Legacy tutorial paths: the hub was replaced by /docs/guides. No page was ever
       // emitted at /tutorials, so these only exist to recover external links.

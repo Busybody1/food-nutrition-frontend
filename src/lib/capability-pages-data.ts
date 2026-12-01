@@ -1,5 +1,5 @@
 import { API_CONFIG } from '@/lib/config/api'
-import { FOOD_DATABASE_SIZE_LABEL, FREE_TIER_CALLS } from '@/lib/site'
+import { ENTRY_PLAN_CALLS, ENTRY_PLAN_PRICE_USD, FOOD_DATABASE_SIZE_LABEL, FREE_TIER_CALLS } from '@/lib/site'
 import type { FaqItem } from '@/lib/faq-data'
 
 const API_BASE = API_CONFIG.baseURL.replace(/\/$/, '')
@@ -105,6 +105,14 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
     ],
     extraSections: [
       {
+        title: 'Food nutrition API: what each plan includes',
+        paragraphs: [
+          `Every plan gets the same food nutrition API: food search, suggest, barcode lookup, food details by ID, and calories, protein, carbs, and fat per 100 g across ${FOOD_DATABASE_SIZE_LABEL}. Plans change the monthly quota, the per-minute rate, how many foods a search returns, and whether a production app may use the data commercially.`,
+          `The free tier is ${new Intl.NumberFormat('en-US').format(FREE_TIER_CALLS)} calls a month at 10 a minute, with no card, for development and personal projects. Basic is $${ENTRY_PLAN_PRICE_USD} a month for ${new Intl.NumberFormat('en-US').format(ENTRY_PLAN_CALLS)} calls and Core is $50 for 150,000; both are still non-commercial. Commercial use starts on Plus, $150 a month for 1,000,000 calls at 200 a minute, with the X-API-Usage-Type: commercial header. Enterprise is priced by your app's monthly users, starts at $150 a month, and adds the image-to-calorie API.`,
+          'A nutrition API is a different purchase from a calorie MCP. The Calorie MCP plan is for one person using Claude Code or Cursor, and it cannot call these REST endpoints. An app that shows food data to other people needs one of the plans above.',
+        ],
+      },
+      {
         title: 'What a nutrition API is (and how it differs from a food API)',
         paragraphs: [
           'People type "nutrition API" and "food API" for the same shopping trip: they need calories and macros for foods their users will log. A food API emphasizes catalog search (names, brands, restaurant items). A nutrition API emphasizes the numbers on those foods (energy, macros, micronutrients when present). Calorie API is both: one REST surface for lookup and for analysis.',
@@ -188,6 +196,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       },
     ],
     related: [
+      { label: 'Calorie API plans', href: '/pricing' },
       { label: 'Food database API overview', href: '/food-database-api' },
       { label: 'Barcode nutrition API overview', href: '/barcode-nutrition-api' },
       { label: 'Meal tracking API overview', href: '/meal-tracking-api' },
@@ -196,7 +205,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       { label: 'Compare nutrition APIs', href: '/compare' },
     ],
     summary: `REST nutrition API: search, barcode, and per-100g macros over ${FOOD_DATABASE_SIZE_LABEL}.`,
-    dateModified: '2026-09-09',
+    dateModified: '2026-12-02',
   },
   {
     slug: 'barcode-nutrition-api',
@@ -275,6 +284,37 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
         q: 'Can I use barcode lookup in a commercial app?',
         a: 'Yes, on the Plus or Enterprise plan with the X-API-Usage-Type: commercial header. Development and personal projects can use the free tier.',
       },
+      {
+        q: 'What should my app do when a 12-digit UPC is not found?',
+        a: 'Retry once with a leading zero, which is the 13-digit EAN form of the same code, before showing manual search. The lookup matches the digits you send and does not try the other form for you.',
+      },
+      {
+        q: 'Are Open Food Facts results stored in your catalog?',
+        a: 'No. A fallback result is fetched from Open Food Facts at lookup time and returned in the same shape, but it is not written into the Calorie API catalog.',
+      },
+    ],
+    extraSections: [
+      {
+        title: 'How a barcode lookup is resolved',
+        paragraphs: [
+          'Each request runs the same steps. Non-digit characters are stripped from the code, so scanner output with dashes or spaces works as-is. The digits are matched exactly against the local catalog. On a miss, the same digits go to Open Food Facts. If neither source knows the code, the API returns HTTP 404 with "Food not found for barcode".',
+          `A local hit comes from a catalog of ${FOOD_DATABASE_SIZE_LABEL}. A fallback hit comes from Open Food Facts at lookup time and is not stored in that catalog. Both come back in one response shape, with product name, brand, serving metadata, macros per 100 g, and ingredients and allergens when the source has them, so your client code never branches on the source.`,
+        ],
+      },
+      {
+        title: 'UPC-A, EAN-13, and the leading zero',
+        paragraphs: [
+          'A 12-digit UPC-A code and the 13-digit EAN-13 code with a leading zero describe the same product. Catalogs often store only one of the two forms. The lookup matches the digits you send, so if a 12-digit scan returns 404, send it again with a 0 in front before you fall back to manual entry.',
+          'Keep the digits the scanner returned in your own log as well as the food you resolved. If the user scans the same product next week, you can show the saved food at once and skip the call.',
+        ],
+      },
+      {
+        title: 'When to use food search instead',
+        paragraphs: [
+          'Loose produce, bakery items, butcher counters, and restaurant meals have no barcode. For those, call food search or suggest, let the user pick the match, and scale the per-100 g values by the grams they ate. A logging screen usually needs both: the scanner for packaged food and search for everything else.',
+          `The free tier gives ${new Intl.NumberFormat('en-US').format(FREE_TIER_CALLS)} calls a month for development, with barcode, search, and suggest included. A commercial app needs the Plus or Enterprise plan and the X-API-Usage-Type: commercial header.`,
+        ],
+      },
     ],
     related: [
       { label: 'Nutrition API overview', href: '/nutrition-api' },
@@ -284,7 +324,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       { label: 'Compare nutrition APIs', href: '/compare' },
     ],
     summary: 'UPC/EAN barcode-to-nutrition lookup with Open Food Facts fallback.',
-    dateModified: '2026-07-03',
+    dateModified: '2026-12-02',
   },
   {
     slug: 'food-database-api',

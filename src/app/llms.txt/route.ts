@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { getBlogPosts } from '@/lib/api/blog'
+import { getAllBlogPosts } from '@/lib/api/blog'
 import { buildLlmsTxt } from '@/lib/blog-discovery'
 
 export const revalidate = 300
 
 export async function GET() {
-  const posts = await getBlogPosts()
+  const posts = await getAllBlogPosts()
   const body = await buildLlmsTxt(posts)
 
   return new NextResponse(body, {
