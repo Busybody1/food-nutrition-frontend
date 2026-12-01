@@ -34,6 +34,7 @@ import {
   annualAsMonthlyUsd,
   annualSavingsUsd,
   mcpEndpoint,
+  mcpOauthConnectEnabled,
 } from '@/lib/mcp/catalog'
 import { FOOD_DATABASE_SIZE_LABEL } from '@/lib/site'
 import type { HeroMark } from '@/components/marketing/hero-backdrop'
@@ -80,7 +81,9 @@ export function McpLanding() {
       >
         <McpEndpointBar endpoint={endpoint} />
         <div className="mt-6">
-          <MarketingTrustPills items={['Claude Code, GPT, and Cursor', 'Cancel anytime']} />
+          <MarketingTrustPills
+            items={[mcpOauthConnectEnabled() ? 'Claude, Claude Code, and Cursor' : 'Claude Code and Cursor', 'Cancel anytime']}
+          />
         </div>
       </MarketingSheetHero>
 
@@ -138,14 +141,16 @@ export function McpLanding() {
         <div className="container-narrow">
           <MarketingSectionHeader
             id="mcp-tracker-heading"
-            title="Calorie tracker MCP: a lookup, not a diary"
+            title="Calorie tracker MCP for Claude Code and Cursor"
             description={
               <>
-                Calorie MCP looks foods up. It does not store a food diary, history, or charts. Claude
-                Code or Cursor searches {FOOD_DATABASE_SIZE_LABEL}, scales the grams you ate, and adds
-                up the meal, and the totals stay in your chat or in a file you ask it to keep. You get
-                numbers from the catalog instead of the model&apos;s memory, for ${MCP_MONTHLY_USD} a month
-                or ${MCP_ANNUAL_USD} a year. See{' '}
+                Use Calorie MCP as your calorie tracker. Tell Claude Code or Cursor what you ate, like
+                &quot;150 g chicken breast and 200 g cooked rice for lunch&quot;. It looks each food up in{' '}
+                {FOOD_DATABASE_SIZE_LABEL}, scales it to your grams, and adds the meal to a log file in
+                your project, like food-log.md. Ask for today&apos;s total or this week&apos;s average and
+                it reads the file back. The numbers come from the catalog, not the model&apos;s memory,
+                and the log stays with you, not on our servers. ${MCP_MONTHLY_USD} a month or
+                ${MCP_ANNUAL_USD} a year. See{' '}
                 <Link href="/mcp/pricing" className={INLINE_LINK_CLASS}>
                   Calorie MCP server pricing
                 </Link>

@@ -5,10 +5,11 @@ export const MCP_ANNUAL_USD = 228
 
 export const MCP_PRODUCT_NAME = 'Calorie MCP'
 export const MCP_LANDING_H1 = 'Calorie MCP server for Claude and Cursor'
+export const MCP_LANDING_META_TITLE = 'Calorie Tracker MCP Server for Claude and Cursor'
 export const MCP_PRICING_H1 = 'Calorie MCP server pricing'
 
 export function mcpLandingMetaDescription(): string {
-  return `A calorie MCP lets Claude Code and Cursor look up calories and macros instead of guessing. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`
+  return `Use this calorie MCP as your calorie tracker in Claude Code and Cursor. Each food you log is looked up, not guessed. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`
 }
 
 export function mcpLandingLead(foodCountLabel: string): string {
@@ -125,7 +126,7 @@ export function claudeAppsConnectSentence(): string {
 export const MCP_PAGE_FAQS: readonly FaqItem[] = [
   {
     q: 'What is a calorie MCP?',
-    a: 'A calorie MCP is a Model Context Protocol server that looks up calories and macros. Claude Code and Cursor call Calorie API with an API key. It covers foods, portions, recipes, barcodes, daily calorie targets, and food photos. The numbers come from the catalog, not from the model guessing. It does not store a food diary.',
+    a: 'A calorie MCP is a Model Context Protocol server that looks up calories and macros. Claude Code and Cursor call Calorie API with an API key. It covers foods, portions, recipes, barcodes, daily calorie targets, and food photos. The numbers come from the catalog, not from the model guessing. Your food log stays in a file you control.',
   },
   {
     q: 'What is a nutrition MCP server?',
@@ -137,11 +138,11 @@ export const MCP_PAGE_FAQS: readonly FaqItem[] = [
   },
   {
     q: 'Can I track calories with Claude AI?',
-    a: 'Yes. Ask for a food and a gram weight. The assistant calls search_foods, then calculate_portion on the food_id that search returned. The server does not store a food diary. You keep the log.',
+    a: 'Yes. Ask for a food and a gram weight. The assistant calls search_foods, then calculate_portion on the food_id that search returned. Ask it to keep the log in a file, like food-log.md, and it adds each meal there.',
   },
   {
     q: 'Is this a calorie tracker MCP?',
-    a: 'It is the lookup half of one. It searches foods, scales portions, and totals meals from the catalog, but it does not store a food diary, history, or charts. Your log stays in the chat or in a file you ask the assistant to keep. Some free tracker MCPs do keep a diary; this server is for accurate numbers.',
+    a: 'Yes, in Claude Code and Cursor. Tell the assistant what you ate and ask it to keep the log in a file in your project, like food-log.md. Each entry is a catalog lookup scaled to your grams, and the assistant adds up the day or the week from that file. The log is yours: we do not store it on our servers, so there are no app screens or charts.',
   },
   {
     q: 'How do I estimate calories from a food photo?',

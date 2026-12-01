@@ -7,6 +7,7 @@ import {
   MCP_CONNECT_STEPS,
   MCP_FEATURE_TITLES,
   MCP_LANDING_H1,
+  MCP_LANDING_META_TITLE,
   MCP_MONTHLY_USD,
   MCP_PAGE_FAQS,
   mcpLandingLead,
@@ -20,9 +21,11 @@ const DESCRIPTION = mcpLandingMetaDescription()
 const LEAD = mcpLandingLead(FOOD_DATABASE_SIZE_LABEL)
 
 export const metadata: Metadata = buildPageMetadata({
-  title: MCP_LANDING_H1,
+  title: MCP_LANDING_META_TITLE,
   description: DESCRIPTION,
   keywords: [
+    'calorie tracker mcp',
+    'mcp calorie tracker',
     'calorie mcp',
     'calorie mcp server',
     'nutrition mcp server',
