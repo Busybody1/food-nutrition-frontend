@@ -4,12 +4,12 @@ export const MCP_MONTHLY_USD = 29
 export const MCP_ANNUAL_USD = 228
 
 export const MCP_PRODUCT_NAME = 'Calorie MCP'
-export const MCP_LANDING_H1 = 'Calorie MCP server for Claude and Cursor'
-export const MCP_LANDING_META_TITLE = 'Calorie Tracker MCP Server for Claude and Cursor'
+export const MCP_LANDING_H1 = 'Calorie MCP: nutrition MCP server for Claude and Cursor'
+export const MCP_LANDING_META_TITLE = 'Nutrition MCP and Calorie Tracker MCP for Claude and Cursor'
 export const MCP_PRICING_H1 = 'Calorie MCP server pricing'
 
 export function mcpLandingMetaDescription(): string {
-  return `Use this calorie MCP as your calorie tracker in Claude Code and Cursor. Each food you log is looked up, not guessed. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`
+  return `This calorie MCP is a nutrition MCP and calorie tracker for Claude Code and Cursor. Each food you log is looked up, not guessed. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`
 }
 
 export function mcpLandingLead(foodCountLabel: string): string {

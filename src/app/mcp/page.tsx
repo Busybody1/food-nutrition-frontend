@@ -24,6 +24,7 @@ export const metadata: Metadata = buildPageMetadata({
   title: MCP_LANDING_META_TITLE,
   description: DESCRIPTION,
   keywords: [
+    'nutrition mcp',
     'calorie tracker mcp',
     'mcp calorie tracker',
     'calorie mcp',
