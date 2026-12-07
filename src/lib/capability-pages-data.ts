@@ -48,6 +48,8 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       'api for food calories',
       'calorie estimation api',
       'barcode food api',
+      'nutrition database api',
+      'nutrition data api',
     ],
     heroBadge: 'Nutrition API',
     heroCopy: [
@@ -121,6 +123,14 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
         ],
       },
       {
+        title: 'Nutrition database API: query it, don’t download it',
+        paragraphs: [
+          `A nutrition database API is a query interface, not a SQL dump or a CSV of every food. You send a name or a barcode, you get calories and macros for that food, and your app keeps the food ID the user picked. The catalog behind this one is ${FOOD_DATABASE_SIZE_LABEL}: generic, branded, and restaurant-style foods, not limited to the United States.`,
+          'You do not receive the catalog. Bulk download, scraping, and rebuilding the database through exhaustive queries are not allowed. Cache the foods your users actually log. On Plus, the commercial license allows caching a response for up to 30 days. Keeping logged meals longer than that is an Enterprise option.',
+          'Two errors look alike and are not. HTTP 402 means the monthly quota on your plan is used up. HTTP 429 means you sent too many requests this minute. Caching food details by ID fixes the second, and most of the first.',
+        ],
+      },
+      {
         title: 'Calorie counter API and calorie tracking API',
         paragraphs: [
           'A calorie counter API is the backend of a diary: search or scan a food, store the food ID and grams, sum energy for the day. A calorie tracking API is the same loop with history, favorites, and often macros next to calories. Neither requires the API to store your users. You own the logs; the API supplies foods and nutrition.',
@@ -191,6 +201,10 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
         a: 'Food database API for search and filters, barcode nutrition API for UPC/EAN, meal tracking API for the logging loop, or nutrition analysis API for macros and micronutrient arrays. This page is the hub; those pages are the deep dives.',
       },
       {
+        q: 'Can I download the nutrition database?',
+        a: `No. The nutrition database API is a query interface, and bulk export and scraping are not allowed. Cache the foods your users log. Plus allows caching a response for up to 30 days. For a free nutrition database API, the free plan is ${new Intl.NumberFormat('en-US').format(FREE_TIER_CALLS)} calls a month with no card, for non-commercial use.`,
+      },
+      {
         q: 'Can I use the nutrition API in a commercial app?',
         a: 'Yes, on Plus or Enterprise with X-API-Usage-Type: commercial. The free tier is for development and personal projects. See pricing for current quotas and rate limits.',
       },
@@ -205,7 +219,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       { label: 'Compare nutrition APIs', href: '/compare' },
     ],
     summary: `REST nutrition API: search, barcode, and per-100g macros over ${FOOD_DATABASE_SIZE_LABEL}.`,
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-07',
   },
   {
     slug: 'barcode-nutrition-api',
