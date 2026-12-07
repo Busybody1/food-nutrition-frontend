@@ -92,7 +92,7 @@ export const PLAYGROUND_ENDPOINTS: PlaygroundEndpoint[] = [
     id: 'barcode',
     name: 'Barcode lookup',
     description:
-      'Resolve a UPC/EAN to product and nutrition data. Uses the local database first, then Open Food Facts.',
+      'Resolve a UPC/EAN to product and nutrition data. Local catalog first, then Open Food Facts. source is catalog or openfoodfacts.',
     method: 'GET',
     pathTemplate: '/search/barcode/{upc}',
     params: [

@@ -58,15 +58,15 @@ export const DOCS_SECTIONS: DocsSectionMeta[] = [
     title: 'Barcode lookup API',
     metaTitle: 'Barcode lookup API',
     description:
-      'A barcode lookup API resolves a UPC or EAN to nutrition. The local catalog is checked first, then Open Food Facts. A miss on both is HTTP 404.',
+      'A barcode lookup API resolves a UPC or EAN to nutrition. The local catalog is checked first, then Open Food Facts. source is catalog or openfoodfacts. A miss on both is HTTP 404.',
     keywords: [
       'barcode lookup API',
       'UPC nutrition API',
       'EAN food barcode API',
       'barcode scanner API',
     ],
-    summary: 'UPC/EAN lookup with Open Food Facts fallback.',
-    dateModified: '2026-09-29',
+    summary: 'UPC/EAN lookup with Open Food Facts fallback and a source field.',
+    dateModified: '2026-12-07',
     group: 'Endpoints',
   },
   {

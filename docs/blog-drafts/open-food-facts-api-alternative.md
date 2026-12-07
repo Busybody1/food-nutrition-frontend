@@ -48,7 +48,7 @@ curl -H "X-API-Key: $KEY" \
 - **Barcode-to-macros in one call**, with OFF fallback built in
 - **Support, dashboards, and terms** behind the dependency
 
-Because the barcode path already falls back to OFF, migrating barcode flows is often a straight endpoint swap that *adds* curation on top of the coverage you already had — without you managing data cleaning or license obligations.
+Because the barcode path already falls back to OFF, migrating barcode flows is often a straight endpoint swap that *adds* curation on top of the coverage you already had. Fallback results set `source` to `openfoodfacts`, so you can show the Open Food Facts notice. Catalog hits set `source` to `catalog`.
 
 The full side-by-side, including honest "when Open Food Facts is the right call" notes, is on the [Open Food Facts alternative comparison page](/compare/open-food-facts-alternative).
 
@@ -62,8 +62,8 @@ Many teams do both: query OFF directly for open-data needs, and use Calorie API 
 
 FAQ:
 - question: Does Calorie API use Open Food Facts data?
-  answer: Yes. When a scanned product isn't in our curated catalog, barcode lookups fall back to Open Food Facts and return in the same normalized response shape — so you get that coverage plus our curation without integrating two APIs.
+  answer: Yes. When a scanned product isn't in the catalog, barcode lookup falls back to Open Food Facts and returns the same product and nutrition fields, with source set to openfoodfacts. A catalog hit has source set to catalog.
 - question: Why pay when Open Food Facts is free?
-  answer: You're paying for the productized layer — verified curation, per-100g normalization, ranked search and autocomplete, support, and not having to handle data cleaning or open-data license obligations yourself. If you don't need that layer, Open Food Facts is the right call.
+  answer: You're paying for the productized layer — verified curation, per-100g normalization, ranked search, autocomplete, and support. Fallback barcode results are marked source openfoodfacts so you can show the Open Food Facts notice. If you don't need that layer, Open Food Facts is the right call.
 - question: Can I use both together?
   answer: Yes. A common pattern queries Open Food Facts directly for open-data needs while using Calorie API for the user-facing logging path where ranked search, verified macros, and support matter.

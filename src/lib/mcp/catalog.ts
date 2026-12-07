@@ -87,7 +87,8 @@ export const MCP_TOOLS: readonly McpTool[] = [
   },
   {
     name: 'lookup_barcode',
-    summary: 'UPC or EAN digits to macros per 100 g. Open Food Facts is the fallback when the catalog misses.',
+    summary:
+      'UPC or EAN digits to macros per 100 g. source is catalog, or openfoodfacts when the catalog misses.',
     args: 'upc (8-14 digits)',
   },
   {

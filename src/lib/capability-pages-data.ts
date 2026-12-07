@@ -139,7 +139,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       {
         title: 'Barcode food API for packaged products',
         paragraphs: [
-          'A barcode food API turns a scanner into a logged item. Pass UPC or EAN digits; separators are stripped. The lookup checks the local catalog first, then Open Food Facts, and returns the same JSON shape either way. If neither source knows the code, you get a clean 404 instead of a fuzzy near-miss.',
+          'A barcode food API turns a scanner into a logged item. Pass UPC or EAN digits; separators are stripped. The lookup checks the local catalog first, then Open Food Facts, and returns the same product and nutrition fields either way. source is catalog or openfoodfacts. If neither the catalog nor Open Food Facts knows the code, you get a clean 404 instead of a fuzzy near-miss.',
           'That last point is the usual failure mode on USDA FoodData Central. Branded FDC records include gtinUpc, but there is no dedicated barcode endpoint. Searching the GTIN as text is fuzzy: you must confirm the returned code matches, after stripping leading zeros, or you will attach the wrong product. A dedicated barcode food API exists so logging apps do not ship that bug.',
           'Commercial grocery and retail apps typically combine barcode lookup with brand filters and allergen fields when the source provides them. Development stays on the free tier; a monetized app needs Plus or Enterprise and the X-API-Usage-Type: commercial header.',
         ],
@@ -180,7 +180,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       },
       {
         q: 'How does the barcode food API behave on a miss?',
-        a: 'Local catalog first, then Open Food Facts, same response shape. If neither source has the UPC or EAN, you get HTTP 404 so the app can offer text search. The API does not return an unrelated product for a code it has never seen.',
+        a: 'Local catalog first, then Open Food Facts, with the same product and nutrition fields. source is catalog or openfoodfacts. If neither has the UPC or EAN, you get HTTP 404 so the app can offer text search. The API does not return an unrelated product for a code it has never seen.',
       },
       {
         q: 'How is this different from the USDA FoodData Central API?',
@@ -222,7 +222,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
     ],
     heroBadge: 'Barcode lookup',
     heroCopy: [
-      'A barcode nutrition API turns a UPC or EAN scan into a logged meal in one request. The local catalog is checked first, then Open Food Facts, and both return the same response shape.',
+      'A barcode nutrition API turns a UPC or EAN scan into a logged meal in one request. The local catalog is checked first, then Open Food Facts. Both return the same product and nutrition fields, with source set to catalog or openfoodfacts.',
       'Every response is trimmed to what logging apps actually need: product name and brand, ingredients and allergens, serving metadata, macros per 100 g and per serving when available, and micronutrients when present.',
     ],
     stats: [
@@ -274,11 +274,11 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       },
       {
         q: 'What happens when a product is not in the catalog?',
-        a: 'The API automatically falls back to Open Food Facts with the same normalized response shape. If neither source knows the code, you get a 404 and can offer manual search.',
+        a: 'The API falls back to Open Food Facts and keeps the same product and nutrition fields. source is openfoodfacts on that path and catalog on a local hit. If neither knows the code, you get a 404 and can offer manual search.',
       },
       {
         q: 'Is the response shape different for fallback products?',
-        a: 'No, local-catalog and Open Food Facts products return identical structures, so your client code never branches on data source.',
+        a: 'Product, serving, and nutrition fields match. source is catalog for a local hit and openfoodfacts for a live Open Food Facts lookup, so you can show their notice and check those values before display.',
       },
       {
         q: 'Can I use barcode lookup in a commercial app?',
@@ -290,15 +290,15 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       },
       {
         q: 'Are Open Food Facts results stored in your catalog?',
-        a: 'No. A fallback result is fetched from Open Food Facts at lookup time and returned in the same shape, but it is not written into the Calorie API catalog.',
+        a: 'No. A fallback result is fetched from Open Food Facts at lookup time, returned with source openfoodfacts, and is not written into the Calorie API catalog.',
       },
     ],
     extraSections: [
       {
         title: 'How a barcode lookup is resolved',
         paragraphs: [
-          'Each request runs the same steps. Non-digit characters are stripped from the code, so scanner output with dashes or spaces works as-is. The digits are matched exactly against the local catalog. On a miss, the same digits go to Open Food Facts. If neither source knows the code, the API returns HTTP 404 with "Food not found for barcode".',
-          `A local hit comes from a catalog of ${FOOD_DATABASE_SIZE_LABEL}. A fallback hit comes from Open Food Facts at lookup time and is not stored in that catalog. Both come back in one response shape, with product name, brand, serving metadata, macros per 100 g, and ingredients and allergens when the source has them, so your client code never branches on the source.`,
+          'Each request runs the same steps. Non-digit characters are stripped from the code, so scanner output with dashes or spaces works as-is. The digits are matched exactly against the local catalog. On a miss, the same digits go to Open Food Facts. If neither the catalog nor Open Food Facts knows the code, the API returns HTTP 404 with "Food not found for barcode".',
+          `A local hit comes from a catalog of ${FOOD_DATABASE_SIZE_LABEL}, and source is catalog. A fallback hit comes from Open Food Facts at lookup time, is not stored in that catalog, and source is openfoodfacts. Both include product name, brand, serving metadata, macros per 100 g, and ingredients and allergens when that provider has them.`,
         ],
       },
       {

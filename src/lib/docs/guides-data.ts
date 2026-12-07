@@ -104,7 +104,7 @@ export function useFoodSuggest(query: string) {
       { kind: 'h2', text: 'Barcode scanning', id: 'barcode' },
       {
         kind: 'p',
-        text: 'Pair a scanner library (for example expo-barcode-scanner) with the barcode endpoint. The API resolves UPC/EAN codes against the local catalog and falls back to Open Food Facts automatically, so one code path covers both.',
+        text: 'Pair a scanner library (for example expo-barcode-scanner) with the barcode endpoint. The API resolves UPC/EAN codes against the local catalog and falls back to Open Food Facts automatically. Read source on the response: catalog is the Calorie API database, and openfoodfacts means the product was fetched from Open Food Facts and should carry their notice.',
       },
       {
         kind: 'code',
@@ -314,14 +314,21 @@ class BarcodeFood {
   final String name;
   final String? brand;
   final double? energyKcalPer100g;
+  final String source;
 
-  BarcodeFood({required this.name, this.brand, this.energyKcalPer100g});
+  BarcodeFood({
+    required this.name,
+    this.brand,
+    this.energyKcalPer100g,
+    required this.source,
+  });
 
   factory BarcodeFood.fromJson(Map<String, dynamic> json) => BarcodeFood(
         name: json['product']['name'],
         brand: json['product']['brand'],
         energyKcalPer100g:
             (json['nutrition_per_100g']?['energy_kcal'] as num?)?.toDouble(),
+        source: json['source'] as String,
       );
 }`,
       },
@@ -342,7 +349,7 @@ class BarcodeFood {
       },
       {
         q: 'Do I need separate handling for local-catalog vs Open Food Facts products?',
-        a: 'No. The response shape is normalized regardless of source, so one model class covers both.',
+        a: 'One model class covers both. source is catalog for a Calorie API database hit and openfoodfacts for a live Open Food Facts lookup. Use it when you need to show the Open Food Facts notice or check those values before display.',
       },
     ],
     related: [

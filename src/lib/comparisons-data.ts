@@ -534,7 +534,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
       'You want verified, normalized per-100g macros rather than cleaning crowdsourced fields yourself.',
       'Ranked search and autocomplete UX matter for your logging flow.',
       'You want support and terms behind a production dependency.',
-      'You want Open Food Facts barcode coverage without managing data cleaning and license obligations yourself.',
+      'You want Open Food Facts barcode coverage in the same product fields, with source set to openfoodfacts so you can show their notice.',
     ],
     migration: [
       'Because Calorie API already falls back to Open Food Facts for barcodes, migrating barcode flows is often a straight endpoint swap that adds curation on top of the coverage you already had. Point lookups at GET /api/v1/search/barcode/{upc} with an X-API-Key header, and map product fields to the per-100g macro baseline.',
@@ -543,11 +543,11 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     faqs: [
       {
         q: 'Does Calorie API use Open Food Facts data?',
-        a: 'Yes. When a scanned product is not in our curated catalog, barcode lookups fall back to Open Food Facts and return in the same normalized response shape, so you get that coverage plus our curation without integrating two APIs.',
+        a: 'Yes. When a scanned product is not in the catalog, barcode lookup falls back to Open Food Facts and returns the same product and nutrition fields, with source set to openfoodfacts. A catalog hit has source set to catalog.',
       },
       {
         q: 'Why pay when Open Food Facts is free?',
-        a: 'You are paying for the productized layer: verified curation, per-100g normalization, ranked search and autocomplete, support, and not having to handle data cleaning or the open-data license obligations yourself. If you do not need that layer, Open Food Facts is the right call.',
+        a: 'You are paying for the productized layer: verified curation, per-100g normalization, ranked search, autocomplete, and support. Fallback barcode results are marked source openfoodfacts so you can show the Open Food Facts notice. If you do not need that layer, Open Food Facts is the right call.',
       },
       {
         q: 'Can I use both together?',

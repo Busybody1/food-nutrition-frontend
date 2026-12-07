@@ -1,6 +1,7 @@
 
 export const BARCODE_LOOKUP_EXAMPLE = {
   barcode: '3017620422003',
+  source: 'openfoodfacts',
   product: {
     name: 'Nutella',
     brand: 'Nutella',
@@ -34,6 +35,11 @@ export const BARCODE_LOOKUP_EXAMPLE = {
 
 export const BARCODE_LOOKUP_FIELDS = [
   { field: 'barcode', description: 'Normalized UPC/EAN digits' },
+  {
+    field: 'source',
+    description:
+      'catalog when the product is in the Calorie API database. openfoodfacts when the barcode was not in the catalog and the product was fetched from Open Food Facts for this request.',
+  },
   { field: 'product.name', description: 'Product title' },
   { field: 'product.brand', description: 'Primary brand name' },
   { field: 'product.category', description: 'Food category label' },

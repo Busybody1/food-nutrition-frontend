@@ -11,7 +11,7 @@ export const BARCODE_LOOKUP_CONTENT: DocsSectionContent = {
   blocks: [
     {
       kind: 'p',
-      text: 'A barcode lookup API resolves a UPC or EAN to nutrition. The local catalog is checked first, then Open Food Facts. A miss on both is HTTP 404. A hit returns product details, serving size, and macros per 100 g.',
+      text: 'A barcode lookup API resolves a UPC or EAN to nutrition. The local catalog is checked first, then Open Food Facts. A miss on both is HTTP 404. A hit returns product details, serving size, macros per 100 g, and source.',
     },
     {
       kind: 'code',
@@ -32,7 +32,7 @@ export const BARCODE_LOOKUP_CONTENT: DocsSectionContent = {
     },
     {
       kind: 'p',
-      text: 'Open Food Facts raw payloads include thousands of metadata fields; this endpoint strips that down to logging-ready product and nutrition data, so the response shape is identical whether the product came from the local catalog or the fallback.',
+      text: 'Open Food Facts raw payloads include thousands of metadata fields. This endpoint returns the same product, serving, and nutrition fields for a catalog hit and a fallback. source is catalog or openfoodfacts. A fallback result is fetched for that request and is not written into the catalog. When source is openfoodfacts, show the Open Food Facts notice with the product.',
     },
     { kind: 'h2', text: 'Handling misses', id: 'misses' },
     {
@@ -47,7 +47,7 @@ export const BARCODE_LOOKUP_CONTENT: DocsSectionContent = {
     },
     {
       q: 'Is the Open Food Facts fallback automatic?',
-      a: 'Yes. The lookup order is always local catalog first, then Open Food Facts, with a single normalized response shape either way, your client code does not need to know the source.',
+      a: 'Yes. The lookup checks the local catalog first, then Open Food Facts. Product and nutrition fields match either way. source is catalog for a database hit and openfoodfacts for a fallback.',
     },
     {
       q: 'Why are some nutrition fields null?',
