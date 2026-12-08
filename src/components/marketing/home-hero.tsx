@@ -28,7 +28,7 @@ const ORBIT_RINGS = [
   { size: 1420, opacity: 0.45, visibility: 'hidden lg:block' },
 ] as const
 
-type OrbitMark = { icon: MarketingIcon; ring: 2 | 3; angle: number; tone: DiscTone }
+export type OrbitMark = { icon: MarketingIcon; ring: 2 | 3; angle: number; tone: DiscTone }
 
 const ORBIT_MARKS: OrbitMark[] = [
   { icon: MagnifyingGlassIcon, ring: 2, angle: 200, tone: 'blue' },
@@ -55,7 +55,7 @@ function markPosition(mark: OrbitMark) {
   }
 }
 
-function OrbitBackdrop() {
+export function OrbitBackdrop({ marks = ORBIT_MARKS }: { marks?: readonly OrbitMark[] }) {
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0" aria-hidden>
       {ORBIT_RINGS.map(({ size, opacity, visibility }) => (
@@ -67,7 +67,7 @@ function OrbitBackdrop() {
       ))}
       {ORBIT_SPIN_GROUPS.map(({ ring, className }) => (
         <div key={ring} className={cn('marketing-orbit-spin hidden lg:block', className)}>
-          {ORBIT_MARKS.filter((mark) => mark.ring === ring).map((mark) => {
+          {marks.filter((mark) => mark.ring === ring).map((mark) => {
             const Icon = mark.icon
             const toneText = discToneClass(mark.tone)
             return (

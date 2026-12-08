@@ -7,9 +7,9 @@ const SITE = SITE_URL.replace(/\/$/, '')
 
 export function LandingTopBar({ productName }: { productName: string }) {
   return (
-    <div className="flex justify-end pt-6">
+    <div className="flex justify-end pt-5">
       <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-        <span className="relative h-8 w-8 overflow-hidden rounded-lg bg-mk-stage">
+        <span className="relative h-8 w-8 overflow-hidden rounded-lg border border-mk-hair bg-white">
           <Image src="/logos/busybody-logo.png" alt={LOGO_ALT} fill sizes="32px" className="object-contain p-1.5" priority />
         </span>
         {productName}
