@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { buildPageMetadata } from '@/lib/metadata'
-import CheckoutShell from './checkout-shell'
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Checkout',
@@ -10,5 +9,5 @@ export const metadata: Metadata = buildPageMetadata({
 })
 
 export default function CheckoutLayout({ children }: { children: React.ReactNode }) {
-  return <CheckoutShell>{children}</CheckoutShell>
+  return children
 }

@@ -131,7 +131,8 @@ test('each page loads only its product pixel and never the dashboard', () => {
   assert.deepEqual(pixelProductsForPath('/mcp/started'), ['calorie_mcp'])
   assert.deepEqual(pixelProductsForPath('/docs/mcp/setup'), ['calorie_mcp'])
   assert.deepEqual(pixelProductsForPath('/auth/register'), ['calorie_api', 'calorie_mcp'])
-  for (const path of ['/dashboard', '/dashboard/api-keys', '/admin/users', '/checkout', '/oauth/consent', '/team/join']) {
+  assert.deepEqual(pixelProductsForPath('/checkout/welcome'), ['calorie_api', 'calorie_mcp'])
+  for (const path of ['/dashboard', '/dashboard/api-keys', '/admin/users', '/checkout', '/checkout/start', '/oauth/consent', '/team/join']) {
     assert.deepEqual(pixelProductsForPath(path), [], path)
   }
   assert.deepEqual(pixelProductsForPath('/mcpx'), ['calorie_api'])

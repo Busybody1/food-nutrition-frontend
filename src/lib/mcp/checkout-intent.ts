@@ -1,6 +1,7 @@
 export type CheckoutInterval = 'month' | 'year'
 
 export const CHECKOUT_START_PARAM = 'start'
+export const CHECKOUT_START_PATH = '/checkout/start'
 
 export function checkoutIntervalFromSearch(search: string): CheckoutInterval | null {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
@@ -9,13 +10,13 @@ export function checkoutIntervalFromSearch(search: string): CheckoutInterval | n
 }
 
 export function mcpCheckoutPath(interval: CheckoutInterval): string {
-  return `/mcp/pricing?${CHECKOUT_START_PARAM}=${interval}`
+  return `${CHECKOUT_START_PATH}?product=mcp&interval=${interval}`
 }
 
 export function mcpSignupPath(interval: CheckoutInterval): string {
   return `/auth/register?intent=mcp&next=${encodeURIComponent(mcpCheckoutPath(interval))}`
 }
 
-export function apiCheckoutSignupPath(planId: number): string {
-  return `/auth/register?intent=api&next=${encodeURIComponent(`/checkout?plan_id=${planId}`)}`
+export function apiCheckoutSignupPath(planId: number, interval: CheckoutInterval = 'month'): string {
+  return `${CHECKOUT_START_PATH}?plan_id=${planId}&interval=${interval}`
 }

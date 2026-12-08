@@ -23,7 +23,7 @@ import {
 import type { FaqItem } from '@/lib/faq-data'
 import { FaqList } from '@/components/marketing/faq-section'
 import type { PricingPlan } from '@/lib/pricing/plan-display'
-import { checkoutIntervalFromSearch, mcpSignupPath } from '@/lib/mcp/checkout-intent'
+import { checkoutIntervalFromSearch, mcpCheckoutPath } from '@/lib/mcp/checkout-intent'
 
 type Interval = 'year' | 'month'
 
@@ -110,7 +110,7 @@ export function McpPricingCard({ plan }: { plan: PricingPlan | null }) {
     if (!interval) return
     autoStarted.current = true
     if (!isAuthenticated && window.localStorage.getItem('access_token') == null) {
-      router.push(mcpSignupPath(interval))
+      router.push(mcpCheckoutPath(interval))
       return
     }
     /* eslint-disable-next-line react-hooks/set-state-in-effect */

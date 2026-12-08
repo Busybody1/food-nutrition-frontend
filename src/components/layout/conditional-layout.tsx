@@ -5,6 +5,7 @@ import { Header } from './header'
 import { Footer } from './footer'
 
 const PLAIN_CANVAS_PREFIXES = ['/checkout', '/oauth', '/team', '/feedback']
+const BARE_PATHS = ['/checkout/start', '/checkout/welcome']
 
 interface ConditionalLayoutProps {
   children: React.ReactNode
@@ -14,7 +15,7 @@ export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   const pathname = usePathname()
   const segments = useSelectedLayoutSegments()
 
-  if (segments[0] === 'lp' || pathname?.startsWith('/lp/')) {
+  if (segments[0] === 'lp' || pathname?.startsWith('/lp/') || BARE_PATHS.includes(pathname ?? '')) {
     return <>{children}</>
   }
 
