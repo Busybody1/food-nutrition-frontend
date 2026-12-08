@@ -75,6 +75,7 @@ export const cookiesSections: LegalSection[] = [
           'session_id - Maintains your login session; expires when you close your browser',
           'csrf_token - Prevents cross-site request forgery attacks; session-based',
           'cookie_consent - Stores your cookie preferences; expires after 12 months',
+          'cal_cc - Remembers your country so we know whether to ask for cookie consent; expires after 1 day',
           'lb_route - Load balancing identifier; session-based',
         ],
       },
@@ -164,6 +165,8 @@ export const cookiesSections: LegalSection[] = [
       {
         type: 'ul',
         items: [
+          '__oppref (OpenAI ads, if you arrived from an ad in ChatGPT) - Records the ad click so we can measure sign-ups and purchases from it; expires 30 days',
+          '__obref (OpenAI ads) - A random browser reference used to measure our ads; expires 12 months',
           '_fbp (Facebook Pixel, if applicable) - Measures ad effectiveness; expires 3 months',
           'li_fat_id (LinkedIn Insight, if applicable) - Tracks conversions from LinkedIn; expires 30 days',
           'campaign_attr - Internal campaign attribution tracking; expires 90 days',

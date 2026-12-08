@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { LANDING_PAGES, getLandingAction } from './landing-host.ts'
+
+const LANDING_PATH = LANDING_PAGES.landing
+
+const base = {
+  search: '',
+  protocol: 'http:',
+  forwardedProto: 'https',
+  canonicalHost: 'calorieapi.com',
+}
+
+test('the main site is left to the canonical redirect', () => {
+  assert.equal(getLandingAction({ ...base, host: 'calorieapi.com', pathname: '/' }), null)
+  assert.equal(getLandingAction({ ...base, host: 'www.calorieapi.com', pathname: '/' }), null)
+  assert.equal(getLandingAction({ ...base, canonicalHost: null, host: 'landing.calorieapi.com', pathname: '/' }), null)
+})
+
+test('the landing root serves the landing page and keeps the ad parameters', () => {
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'landing.calorieapi.com', pathname: '/', search: '?oppref=x' }),
+    { type: 'rewrite', pathname: LANDING_PATH }
+  )
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'LANDING.calorieapi.com:443', pathname: '/' }),
+    { type: 'rewrite', pathname: LANDING_PATH }
+  )
+})
+
+test('the landing host forces https and sends other paths to the main site', () => {
+  assert.deepEqual(
+    getLandingAction({ ...base, forwardedProto: 'http', host: 'landing.calorieapi.com', pathname: '/', search: '?a=1' }),
+    { type: 'redirect', url: 'https://landing.calorieapi.com/?a=1' }
+  )
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'landing.calorieapi.com', pathname: '/pricing', search: '?utm_source=x' }),
+    { type: 'redirect', url: 'https://calorieapi.com/pricing?utm_source=x' }
+  )
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'landing.calorieapi.com', pathname: LANDING_PATH, search: '?oppref=y' }),
+    { type: 'redirect', url: 'https://landing.calorieapi.com/?oppref=y' }
+  )
+})
+
+test('each landing subdomain maps to its own page and unknown subdomains fall through', () => {
+  const pages = { landing: '/lp/calorie-api', mcp: '/lp/calorie-mcp' }
+  assert.deepEqual(
+    getLandingAction({ ...base, pages, host: 'mcp.calorieapi.com', pathname: '/' }),
+    { type: 'rewrite', pathname: '/lp/calorie-mcp' }
+  )
+  assert.equal(getLandingAction({ ...base, pages, host: 'docs.calorieapi.com', pathname: '/' }), null)
+  assert.equal(getLandingAction({ ...base, pages, host: 'constructor.calorieapi.com', pathname: '/' }), null)
+  assert.equal(getLandingAction({ ...base, pages, host: 'evil-calorieapi.com', pathname: '/' }), null)
+})

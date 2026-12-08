@@ -1,6 +1,5 @@
-
-
 import { Plan } from './api'
+import type { SignupAttribution } from '@/lib/ads/attribution-core';
 
 export interface User {
   id: number;
@@ -33,6 +32,7 @@ export interface RegisterRequest {
   first_name?: string;
   last_name?: string;
   company_name?: string;
+  attribution?: SignupAttribution;
 }
 
 export interface TokenResponse {

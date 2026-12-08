@@ -70,7 +70,8 @@ function CheckoutContent() {
     }
 
     if (!isAuthenticated) {
-      router.push('/auth/login')
+      const next = planId ? `/checkout?plan_id=${encodeURIComponent(planId)}` : '/pricing'
+      router.push(`/auth/login?next=${encodeURIComponent(next)}`)
       return
     }
 

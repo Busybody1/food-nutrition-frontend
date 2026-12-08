@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Inter, EB_Garamond } from 'next/font/google'
 import './globals.css'
 import { GoogleAnalytics } from '@/components/analytics/google-analytics'
+import { AdPixels } from '@/components/analytics/ad-pixels'
+import { CookieConsentBanner } from '@/components/analytics/cookie-consent-banner'
 import { ConditionalLayout } from '@/components/layout/conditional-layout'
 import { StructuredData } from '@/components/seo/structured-data'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -104,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <GoogleAnalytics />
+        <AdPixels />
         <ErrorBoundary>
           <AuthProvider>
             <ConditionalLayout>{children}</ConditionalLayout>
@@ -112,6 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StructuredData type="organization" />
         <StructuredData type="website" />
         <StructuredData type="webapi" />
+        <CookieConsentBanner />
       </body>
     </html>
   )

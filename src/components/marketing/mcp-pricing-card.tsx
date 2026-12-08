@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Check } from 'lucide-react'
@@ -23,6 +23,7 @@ import {
 import type { FaqItem } from '@/lib/faq-data'
 import { FaqList } from '@/components/marketing/faq-section'
 import type { PricingPlan } from '@/lib/pricing/plan-display'
+import { checkoutIntervalFromSearch, mcpSignupPath } from '@/lib/mcp/checkout-intent'
 
 type Interval = 'year' | 'month'
 
@@ -51,6 +52,7 @@ export function McpPricingCard({ plan }: { plan: PricingPlan | null }) {
   const { trialDays, offerPending, offerFailed } = useTrialOffer()
   const [error, setError] = useState('')
   const [pending, setPending] = useState<Interval | null>(null)
+  const autoStarted = useRef(false)
 
   const monthly = plan && plan.monthly_price > 0 ? plan.monthly_price : MCP_MONTHLY_USD
   const annual = plan?.annual_price && plan.annual_price > 0 ? plan.annual_price : MCP_ANNUAL_USD
@@ -87,7 +89,9 @@ export function McpPricingCard({ plan }: { plan: PricingPlan | null }) {
       const session = await stripeAPI.createCheckoutSession({
         plan_id: plan.id,
         billing_interval: chosen,
-        success_url: `${origin}/dashboard/api-keys?mcp=connected`,
+        success_url: `${origin}/mcp/started?session_id={CHECKOUT_SESSION_ID}${
+          trialDays && trialDays > 0 ? '&trial=1' : ''
+        }`,
         cancel_url: `${origin}/mcp/pricing?canceled=1`,
       })
       if (!session.url || !session.url.startsWith('https://')) {
@@ -99,6 +103,19 @@ export function McpPricingCard({ plan }: { plan: PricingPlan | null }) {
       setPending(null)
     }
   }
+
+  useEffect(() => {
+    if (autoStarted.current || loading || offerPending || !checkoutOpen) return
+    const interval = checkoutIntervalFromSearch(window.location.search)
+    if (!interval) return
+    autoStarted.current = true
+    if (!isAuthenticated && window.localStorage.getItem('access_token') == null) {
+      router.push(mcpSignupPath(interval))
+      return
+    }
+    /* eslint-disable-next-line react-hooks/set-state-in-effect */
+    void start(interval)
+  })
 
   return (
     <div>

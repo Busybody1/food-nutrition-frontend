@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegments } from 'next/navigation'
 import { Header } from './header'
 import { Footer } from './footer'
 
@@ -12,6 +12,11 @@ interface ConditionalLayoutProps {
 
 export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   const pathname = usePathname()
+  const segments = useSelectedLayoutSegments()
+
+  if (segments[0] === 'lp' || pathname?.startsWith('/lp/')) {
+    return <>{children}</>
+  }
 
   const isAppShell =
     pathname?.startsWith('/dashboard') || pathname?.startsWith('/admin')

@@ -7,6 +7,8 @@ import { AuthShell } from '@/components/marketing/auth-shell'
 import { useAuth } from '@/lib/hooks/use-auth'
 import { isDuplicateEmailMessage } from '@/lib/api/errors'
 import { safeNextPath } from '@/lib/mcp/catalog'
+import { signupAttribution } from '@/lib/ads/attribution'
+import { trackAdConversion } from '@/lib/ads/openai-pixel'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 
 export default function RegisterPage() {
@@ -24,6 +26,7 @@ export default function RegisterPage() {
   const [error, setError] = useState('')
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [nextPath, setNextPath] = useState<string | null>(null)
+  const [intentParam, setIntentParam] = useState<string | null>(null)
 
   const { register } = useAuth()
   const router = useRouter()
@@ -33,6 +36,7 @@ export default function RegisterPage() {
     const invitedEmail = (params.get('email') || '').trim()
     /* eslint-disable-next-line react-hooks/set-state-in-effect */
     setNextPath(safeNextPath(params.get('next')))
+    setIntentParam(params.get('intent'))
     if (invitedEmail) {
       setFormData((prev) => (prev.email ? prev : { ...prev, email: invitedEmail }))
     }
@@ -66,14 +70,21 @@ export default function RegisterPage() {
     }
 
     try {
+      const attribution = signupAttribution(intentParam, nextPath)
       const result = await register({
         email: formData.email,
         password: formData.password,
         first_name: formData.firstName,
         last_name: formData.lastName,
         company_name: formData.companyName || undefined,
+        attribution,
       })
       if (result.success) {
+        if (result.user?.id && attribution.intent === 'api' && attribution.ad_consent) {
+          trackAdConversion('calorie_api', 'trial_started', `api-signup-${result.user.id}`, {
+            type: 'plan_enrollment',
+          })
+        }
         const query = new URLSearchParams({ email: formData.email })
         if (nextPath) query.set('next', nextPath)
         router.push(`/auth/verify-email?${query.toString()}`)

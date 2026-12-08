@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CookieSettingsButton } from '@/components/analytics/cookie-consent-banner'
 import Image from 'next/image'
 import { SITE_NAME, SUPPORT_EMAIL, LOGO_ALT } from '@/lib/site'
 import { CAPABILITY_PAGES, capabilityPath } from '@/lib/capability-pages-data'
@@ -110,6 +111,7 @@ export function Footer() {
 
           <div className="mt-10 flex flex-col gap-3 border-t border-mk-hair pt-6 text-[13px] text-mk-muted sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} BusyBody FIT LTD. All rights reserved.</p>
+            <CookieSettingsButton className="text-left hover:text-mk-ink" />
           </div>
         </div>
       </div>
