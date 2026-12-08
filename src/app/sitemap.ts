@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/site'
+import { LANDING_PAGES, landingPageUrl } from '@/lib/landing-host'
 import { getBlogSlugs } from '@/lib/api/blog'
 import { DOCS_SECTIONS, docsSectionPath } from '@/lib/docs/registry'
 import { GUIDES, guidePath } from '@/lib/docs/guides-data'
@@ -121,5 +122,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   }
 
-  return [...staticEntries, ...blogEntries]
+  const landingEntries: MetadataRoute.Sitemap = Object.keys(LANDING_PAGES).map((subdomain) => ({
+    url: landingPageUrl(subdomain, base),
+    lastModified: new Date('2026-12-09'),
+    changeFrequency: 'monthly' as const,
+    priority: 0.8,
+  }))
+
+  return [...staticEntries, ...landingEntries, ...blogEntries]
 }

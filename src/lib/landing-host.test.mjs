@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { LANDING_PAGES, getLandingAction } from './landing-host.ts'
+import { LANDING_PAGES, getLandingAction, landingPageUrl } from './landing-host.ts'
 
 const LANDING_PATH = LANDING_PAGES.landing
 
@@ -52,4 +52,22 @@ test('each landing subdomain maps to its own page and unknown subdomains fall th
   assert.equal(getLandingAction({ ...base, pages, host: 'docs.calorieapi.com', pathname: '/' }), null)
   assert.equal(getLandingAction({ ...base, pages, host: 'constructor.calorieapi.com', pathname: '/' }), null)
   assert.equal(getLandingAction({ ...base, pages, host: 'evil-calorieapi.com', pathname: '/' }), null)
+})
+
+test('the main site sends its copy of a landing page to the landing host', () => {
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'calorieapi.com', pathname: '/lp/calorie-api', search: '?oppref=z' }),
+    { type: 'redirect', url: 'https://landing.calorieapi.com/?oppref=z' }
+  )
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'calorieapi.com', pathname: '/lp/calorie-mcp' }),
+    { type: 'redirect', url: 'https://mcp.calorieapi.com/' }
+  )
+  assert.equal(getLandingAction({ ...base, host: 'calorieapi.com', pathname: '/lp' }), null)
+  assert.equal(getLandingAction({ ...base, host: 'localhost', pathname: '/lp/calorie-api' }), null)
+})
+
+test('landing page URLs live on their own subdomain', () => {
+  assert.equal(landingPageUrl('landing', 'https://calorieapi.com'), 'https://landing.calorieapi.com/')
+  assert.equal(landingPageUrl('mcp', 'https://www.calorieapi.com/'), 'https://mcp.calorieapi.com/')
 })

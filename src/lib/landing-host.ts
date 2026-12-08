@@ -3,6 +3,11 @@ export const LANDING_PAGES: Record<string, string> = {
   mcp: '/lp/calorie-mcp',
 }
 
+export function landingPageUrl(subdomain: string, siteUrl: string): string {
+  const host = new URL(siteUrl).hostname.replace(/^www\./, '')
+  return `https://${subdomain}.${host}/`
+}
+
 export type LandingAction =
   | { type: 'rewrite'; pathname: string }
   | { type: 'redirect'; url: string }
@@ -20,10 +25,14 @@ type LandingInput = {
 export function getLandingAction(input: LandingInput): LandingAction | null {
   if (!input.canonicalHost) return null
   const requestHost = input.host?.split(':')[0]?.toLowerCase() ?? ''
+  const pages = input.pages ?? LANDING_PAGES
+  if (requestHost === input.canonicalHost) {
+    const owner = Object.keys(pages).find((key) => pages[key] === input.pathname)
+    return owner ? { type: 'redirect', url: `https://${owner}.${input.canonicalHost}/${input.search}` } : null
+  }
   const suffix = `.${input.canonicalHost}`
   if (!requestHost.endsWith(suffix)) return null
   const subdomain = requestHost.slice(0, -suffix.length)
-  const pages = input.pages ?? LANDING_PAGES
   const landingPath = Object.prototype.hasOwnProperty.call(pages, subdomain) ? pages[subdomain] : null
   if (!landingPath) return null
 

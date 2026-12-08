@@ -10,6 +10,7 @@ import { FeatureGrid, type FeatureItem } from '../_components/feature-demos'
 import { LandingFaq, type LandingFaqItem } from '../_components/faq'
 import { LandingEndCta, LandingHero } from '../_components/hero'
 import { LandingLink } from '../_components/landing-link'
+import { landingMetadata } from '../_components/landing-metadata'
 import { PhotoTiles, type PhotoTileItem } from '../_components/photo-tiles'
 import { fetchLandingPlans, type LandingPlan } from '../_components/plans'
 import { PlayWhenVisible } from '../_components/play-when-visible'
@@ -24,11 +25,12 @@ export const revalidate = 3600
 
 export const viewport = LANDING_VIEWPORT
 
-export const metadata: Metadata = {
-  title: 'Nutrition API for your app',
-  description: `Calories and macros for ${FOOD_DATABASE_SIZE_LABEL} in one call.`,
-  robots: { index: false, follow: false },
-}
+export const metadata: Metadata = landingMetadata({
+  subdomain: 'landing',
+  title: 'Nutrition API for your app | Calorie API',
+  description: `Calories and macros for ${FOOD_DATABASE_SIZE_LABEL} in one call. Food search, barcodes, restaurant meals and supermarket brands.`,
+  siteName: 'Calorie API',
+})
 
 const SITE = SITE_URL.replace(/\/$/, '')
 const PRICING_HREF = `${SITE}/pricing`

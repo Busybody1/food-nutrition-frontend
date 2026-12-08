@@ -23,6 +23,7 @@ import { FeatureGrid, type FeatureItem } from '../_components/feature-demos'
 import { LandingFaq, type LandingFaqItem } from '../_components/faq'
 import { LandingEndCta, LandingHero } from '../_components/hero'
 import { LandingLink } from '../_components/landing-link'
+import { landingMetadata } from '../_components/landing-metadata'
 import { PhotoTiles, type PhotoTileItem } from '../_components/photo-tiles'
 import { fetchLandingPlans } from '../_components/plans'
 import { LandingReviews } from '../_components/reviews'
@@ -37,11 +38,12 @@ export const revalidate = 3600
 
 export const viewport = LANDING_VIEWPORT
 
-export const metadata: Metadata = {
-  title: { absolute: 'Turn your AI agent into a personal trainer | Calorie MCP' },
+export const metadata: Metadata = landingMetadata({
+  subdomain: 'mcp',
+  title: 'Turn your AI agent into a personal trainer | Calorie MCP',
   description: `Calorie MCP gives your AI exact calories and macros from ${FOOD_DATABASE_SIZE_LABEL}, including restaurant and supermarket brands.`,
-  robots: { index: false, follow: false },
-}
+  siteName: 'Calorie MCP',
+})
 
 const SITE = SITE_URL.replace(/\/$/, '')
 const MONTHLY_HREF = `${SITE}${mcpCheckoutPath('month')}`
