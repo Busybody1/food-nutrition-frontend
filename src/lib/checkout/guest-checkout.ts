@@ -14,7 +14,7 @@ export type ClaimReply = {
   email_hint?: string | null
   access_token?: string | null
   refresh_token?: string | null
-  user?: { id: number } | null
+  user?: { id: number; email?: string | null; email_verified?: boolean | null } | null
 }
 
 export type BrowserConversion = {
@@ -113,3 +113,31 @@ export function welcomeConversions(reply: ClaimReply, sessionId: string): Browse
 
 export const CLAIM_POLL_ATTEMPTS = 12
 export const CLAIM_POLL_INTERVAL_MS = 1500
+export const EMAIL_CODE_LENGTH = 6
+export const RESEND_COOLDOWN_SECONDS = 60
+
+export type PendingVerify = { email: string; destination: string }
+
+export function emailToVerify(reply: ClaimReply): string | null {
+  if (reply.status !== 'signed_in' || reply.product !== 'calorie_api') return null
+  if (reply.user?.email_verified !== false) return null
+  const email = (reply.user.email || '').trim()
+  return email || null
+}
+
+export function cleanEmailCode(raw: string): string {
+  return raw.replace(/\D/g, '').slice(0, EMAIL_CODE_LENGTH)
+}
+
+export function parsePendingVerify(raw: string | null): PendingVerify | null {
+  if (!raw) return null
+  try {
+    const value = JSON.parse(raw) as Partial<PendingVerify>
+    const email = typeof value.email === 'string' ? value.email.trim() : ''
+    const destination = value.destination
+    if (!email || (destination !== API_DESTINATION && destination !== MCP_DESTINATION)) return null
+    return { email, destination }
+  } catch {
+    return null
+  }
+}

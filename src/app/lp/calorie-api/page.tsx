@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
-import { BarcodeIcon, BracketsCurlyIcon, DatabaseIcon, GiftIcon } from '@phosphor-icons/react/ssr'
+import { BarcodeIcon, BracketsCurlyIcon, DatabaseIcon, PulseIcon } from '@phosphor-icons/react/ssr'
 import { MarketingHighlightStats, MarketingSectionHeader } from '@/components/marketing/marketing-shell'
 import { MarketingSheet } from '@/components/marketing/marketing-sheet'
 import { apiCheckoutSignupPath } from '@/lib/mcp/checkout-intent'
-import { FOOD_DATABASE_SIZE_LABEL, FREE_TIER_CALLS, SITE_URL } from '@/lib/site'
+import { FOOD_DATABASE_SIZE_LABEL, SITE_URL } from '@/lib/site'
 import { LANDING_CTA_CLASS } from '../_components/cta-class'
 import { FeatureGrid, type FeatureItem } from '../_components/feature-demos'
 import { LandingFaq, type LandingFaqItem } from '../_components/faq'
@@ -17,33 +17,35 @@ import { LandingReviews } from '../_components/reviews'
 import { LandingFooter } from '../_components/shell'
 import { END_CTA_ID, StickyCta } from '../_components/sticky-cta'
 import styles from '../_components/landing.module.css'
+import { LANDING_VIEWPORT } from '../_components/viewport'
 import { CodeDemo } from './code-demo'
 
 export const revalidate = 3600
 
+export const viewport = LANDING_VIEWPORT
+
 export const metadata: Metadata = {
   title: 'Nutrition API for your app',
-  description: `Calories and macros for ${FOOD_DATABASE_SIZE_LABEL} in one call. ${FREE_TIER_CALLS.toLocaleString('en-US')} free calls a month, no card.`,
+  description: `Calories and macros for ${FOOD_DATABASE_SIZE_LABEL} in one call.`,
   robots: { index: false, follow: false },
 }
 
 const SITE = SITE_URL.replace(/\/$/, '')
-const SIGNUP_HREF = `${SITE}/auth/register?intent=api`
-const CTA_LABEL = 'Get a free API key'
-const FREE_CALLS = FREE_TIER_CALLS.toLocaleString('en-US')
+const PRICING_HREF = `${SITE}/pricing`
+const CTA_LABEL = 'Get your API key'
 const FOOD_COUNT = FOOD_DATABASE_SIZE_LABEL.replace(/\s*foods?$/i, '')
 
 const STATS = [
   { icon: DatabaseIcon, value: FOOD_COUNT, label: 'foods in database' },
-  { icon: GiftIcon, value: FREE_CALLS, label: 'free calls a month' },
   { icon: BarcodeIcon, value: 'UPC + EAN', label: 'barcode lookup' },
   { icon: BracketsCurlyIcon, value: 'REST + JSON', label: 'any language' },
+  { icon: PulseIcon, value: '99.9%', label: 'uptime target' },
 ]
 
 const COVERAGE: readonly PhotoTileItem[] = [
-  { photo: 'burger', title: 'Restaurant meals', line: 'Menu items, ready to log.' },
-  { photo: 'cheese', title: 'Supermarket brands', line: 'Search by name or barcode.' },
-  { photo: 'salmon', title: 'Fresh food', line: 'Verified values per 100 g.' },
+  { photo: 'burger-plate', title: 'Restaurant meals', line: 'Menu items, ready to log.' },
+  { photo: 'yogurt-bowl', title: 'Supermarket brands', line: 'Search by name or barcode.' },
+  { photo: 'salad-plate', title: 'Fresh food', line: 'Verified values per 100 g.' },
 ]
 
 const FEATURES: readonly FeatureItem[] = [
@@ -58,11 +60,11 @@ const FEATURES: readonly FeatureItem[] = [
 ]
 
 const FAQS: readonly LandingFaqItem[] = [
-  { q: 'Is there a free plan?', a: `Yes. ${FREE_CALLS} calls a month, no card needed.` },
+  { q: 'How do I start?', a: 'Pick a plan and pay. Enter the code we email you, then copy your key.' },
   { q: 'Can I use it in a commercial app?', a: 'Yes, on the Plus or Enterprise plan.' },
   { q: 'Which foods are included?', a: `${FOOD_DATABASE_SIZE_LABEL}: fresh food, supermarket brands and restaurant meals.` },
   { q: 'Do you have barcode lookup?', a: 'Yes. Send a UPC or EAN code and get the product back.' },
-  { q: 'How do I start?', a: 'Create a free account, copy your key and make your first call.' },
+  { q: 'Can I cancel any time?', a: 'Yes. Cancel from your account and you won’t be charged again.' },
 ]
 
 const SPEED = [
@@ -70,15 +72,59 @@ const SPEED = [
   { name: 'Another popular nutrition API', calls: 4, time: '1.14 to 1.56 s', fill: 1, highlight: false },
 ]
 
-const FALLBACK_PLANS: LandingPlan[] = [
-  { id: 1, name: 'Free', monthly_price: 0, annual_price: null, monthly_quota: FREE_TIER_CALLS, plan_tier: 'basic' },
-]
+function paidPlans(plans: LandingPlan[]): LandingPlan[] {
+  return plans
+    .filter(
+      (plan) =>
+        plan.id > 0 &&
+        plan.plan_tier !== 'mcp' &&
+        plan.monthly_price > 0 &&
+        plan.monthly_price < 900 &&
+        !['custom', 'enterprise'].includes(plan.name.toLowerCase())
+    )
+    .sort((a, b) => a.monthly_price - b.monthly_price)
+    .slice(0, 3)
+}
 
-function visiblePlans(plans: LandingPlan[]): LandingPlan[] {
-  const list = plans.filter(
-    (plan) => plan.plan_tier !== 'mcp' && plan.monthly_price < 900 && !['custom', 'enterprise'].includes(plan.name.toLowerCase())
+function usd(amount: number): string {
+  return `$${Math.round(amount)}`
+}
+
+function calls(plan: LandingPlan): string {
+  return plan.monthly_quota.toLocaleString('en-US')
+}
+
+function checkoutHref(plan: LandingPlan): string {
+  return `${SITE}${apiCheckoutSignupPath(plan.id)}`
+}
+
+function PlanList({ plans }: { plans: LandingPlan[] }) {
+  return (
+    <ul className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3 md:gap-5">
+      {plans.map((plan, index) => (
+        <li key={plan.id} className="flex flex-col rounded-[22px] border border-mk-hair bg-white p-5 shadow-card sm:p-6">
+          <div className="flex items-center justify-between gap-3 sm:block">
+            <h3 className="text-base font-semibold text-mk-ink">{plan.name}</h3>
+            <p className="flex items-end gap-1.5 sm:mt-4">
+              <span className="text-[28px] font-bold leading-none tracking-[-0.03em] text-mk-ink tabular-nums sm:text-[44px] sm:tracking-[-0.035em]">
+                {usd(plan.monthly_price)}
+              </span>
+              <span className="text-[13px] text-mk-muted sm:pb-1 sm:text-[15px]">/ month</span>
+            </p>
+          </div>
+          <p className="mt-1 text-[13px] text-mk-muted sm:mt-2 sm:text-sm">{calls(plan)} calls a month</p>
+          <div className="mt-4 sm:mt-auto sm:pt-6">
+            <LandingLink
+              href={checkoutHref(plan)}
+              className={`${index === 0 ? 'btn-brand' : 'btn-brand-outline'} h-11 w-full px-2 text-[15px] font-semibold`}
+            >
+              {`Get ${plan.name}`}
+            </LandingLink>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
-  return (list.length ? list : FALLBACK_PLANS).sort((a, b) => a.monthly_price - b.monthly_price).slice(0, 4)
 }
 
 function SpeedRace() {
@@ -115,7 +161,10 @@ function SpeedRace() {
 }
 
 export default async function CalorieApiLandingPage() {
-  const plans = visiblePlans(await fetchLandingPlans())
+  const plans = paidPlans(await fetchLandingPlans())
+  const entry = plans[0]
+  const ctaHref = entry ? checkoutHref(entry) : PRICING_HREF
+  const trust = entry ? [`${usd(entry.monthly_price)} a month`, `${calls(entry)} calls`, 'Cancel any time'] : ['Cancel any time']
 
   return (
     <div className={`marketing-page ${styles.page}`}>
@@ -124,9 +173,9 @@ export default async function CalorieApiLandingPage() {
           productName="Calorie API"
           title="Nutrition API for your app"
           lead={`Calories and macros for ${FOOD_COUNT} foods, in one call.`}
-          ctaHref={SIGNUP_HREF}
+          ctaHref={ctaHref}
           ctaLabel={CTA_LABEL}
-          trust={['No credit card', `${FREE_CALLS} free calls a month`]}
+          trust={trust}
         >
           <CodeDemo />
         </LandingHero>
@@ -155,56 +204,34 @@ export default async function CalorieApiLandingPage() {
           </div>
         </MarketingSheet>
 
-        <MarketingSheet aria-labelledby="api-pricing-heading">
-          <div className="container-narrow">
-            <MarketingSectionHeader id="api-pricing-heading" title="Start free" />
-            <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
-              {plans.map((plan) => {
-                const free = plan.monthly_price <= 0
-                return (
-                  <li key={plan.id} className="flex flex-col rounded-[22px] border border-mk-hair bg-white p-4 shadow-card sm:p-6">
-                    <h3 className="text-base font-semibold text-mk-ink">{plan.name}</h3>
-                    <p className="mt-4 flex items-end gap-1.5">
-                      <span className="text-[32px] font-bold leading-none tracking-[-0.035em] text-mk-ink tabular-nums sm:text-[44px]">
-                        ${Math.round(plan.monthly_price)}
-                      </span>
-                      <span className="pb-0.5 text-[13px] text-mk-muted sm:pb-1 sm:text-[15px]">/ month</span>
-                    </p>
-                    <p className="mt-2 text-[13px] text-mk-muted sm:text-sm">{plan.monthly_quota.toLocaleString('en-US')} calls a month</p>
-                    <div className="mt-auto pt-6">
-                      <LandingLink
-                        href={free ? SIGNUP_HREF : `${SITE}${apiCheckoutSignupPath(plan.id)}`}
-                        className={`${free ? 'btn-brand' : 'btn-brand-outline'} h-11 w-full px-2 text-[14px] font-semibold sm:text-[15px]`}
-                      >
-                        {free ? 'Start free' : `Get ${plan.name}`}
-                      </LandingLink>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-            <p className="mt-6 text-center text-sm text-mk-muted">
-              Commercial apps need Plus or Enterprise.{' '}
-              <a href={`${SITE}/pricing`} className="font-medium text-brand-strong underline underline-offset-4">
-                See all plans
-              </a>
-            </p>
-          </div>
-        </MarketingSheet>
+        {plans.length ? (
+          <MarketingSheet aria-labelledby="api-pricing-heading">
+            <div className="container-narrow">
+              <MarketingSectionHeader id="api-pricing-heading" title="Pick a plan" />
+              <PlanList plans={plans} />
+              <p className="mt-6 text-center text-sm text-mk-muted">
+                Commercial apps need Plus or Enterprise.{' '}
+                <a href={PRICING_HREF} className="whitespace-nowrap font-medium text-brand-strong underline underline-offset-4">
+                  See all plans
+                </a>
+              </p>
+            </div>
+          </MarketingSheet>
+        ) : null}
 
         <LandingFaq items={FAQS} />
 
         <LandingEndCta
           id={END_CTA_ID}
-          title="Start with a free key"
-          description={`${FREE_CALLS} free calls a month. No card.`}
-          ctaHref={SIGNUP_HREF}
+          title="Get your API key"
+          description={entry ? `${calls(entry)} calls a month for ${usd(entry.monthly_price)}. Cancel any time.` : 'Cancel any time.'}
+          ctaHref={ctaHref}
           ctaLabel={CTA_LABEL}
         />
       </main>
       <LandingFooter />
       <StickyCta>
-        <LandingLink href={SIGNUP_HREF} className={`${LANDING_CTA_CLASS} w-full`}>
+        <LandingLink href={ctaHref} className={`${LANDING_CTA_CLASS} w-full`}>
           {CTA_LABEL}
         </LandingLink>
       </StickyCta>

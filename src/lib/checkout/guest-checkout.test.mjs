@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   checkoutCancelUrl,
+  cleanEmailCode,
+  emailToVerify,
   isSecureCheckoutUrl,
+  parsePendingVerify,
   parseCheckoutStart,
   welcomeConversions,
   welcomeDestination,
@@ -63,4 +66,31 @@ test('browser conversions reuse the server event ids', () => {
   assert.deepEqual(api.map((item) => [item.product, item.eventId]), [['calorie_api', 'api-signup-77']])
   assert.deepEqual(welcomeConversions({ status: 'log_in', product: 'calorie_api', new_account: false }, session), [])
   assert.deepEqual(welcomeConversions({ status: 'pending', product: 'calorie_mcp', trial: true }, session), [])
+})
+
+test('new API buyers confirm their email before the dashboard', () => {
+  const signedIn = { status: 'signed_in', product: 'calorie_api', access_token: 't' }
+  assert.equal(emailToVerify({ ...signedIn, user: { id: 5, email: 'dev@example.com', email_verified: false } }), 'dev@example.com')
+  assert.equal(emailToVerify({ ...signedIn, user: { id: 5, email: 'dev@example.com', email_verified: true } }), null)
+  assert.equal(emailToVerify({ ...signedIn, user: { id: 5, email: 'dev@example.com' } }), null)
+  assert.equal(emailToVerify({ ...signedIn, user: { id: 5, email: '', email_verified: false } }), null)
+  assert.equal(emailToVerify({ ...signedIn, product: 'calorie_mcp', user: { id: 5, email: 'dev@example.com', email_verified: false } }), null)
+  assert.equal(emailToVerify({ status: 'check_email', product: 'calorie_api', user: { id: 5, email: 'dev@example.com', email_verified: false } }), null)
+})
+
+test('the code box keeps six digits only', () => {
+  assert.equal(cleanEmailCode('48 29 15'), '482915')
+  assert.equal(cleanEmailCode('4829151234'), '482915')
+  assert.equal(cleanEmailCode('abc'), '')
+})
+
+test('a saved code step only resumes to a known page', () => {
+  assert.deepEqual(parsePendingVerify(JSON.stringify({ email: 'dev@example.com', destination: '/dashboard/api-keys' })), {
+    email: 'dev@example.com',
+    destination: '/dashboard/api-keys',
+  })
+  assert.equal(parsePendingVerify(JSON.stringify({ email: 'dev@example.com', destination: 'https://evil.example/' })), null)
+  assert.equal(parsePendingVerify(JSON.stringify({ destination: '/dashboard/api-keys' })), null)
+  assert.equal(parsePendingVerify('not json'), null)
+  assert.equal(parsePendingVerify(null), null)
 })

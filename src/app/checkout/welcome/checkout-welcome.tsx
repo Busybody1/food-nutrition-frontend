@@ -8,15 +8,19 @@ import { claimGuestCheckout } from '@/lib/checkout/guest-api'
 import {
   CLAIM_POLL_ATTEMPTS,
   CLAIM_POLL_INTERVAL_MS,
+  emailToVerify,
+  parsePendingVerify,
   welcomeConversions,
   welcomeDestination,
   welcomeSessionId,
   type ClaimReply,
 } from '@/lib/checkout/guest-checkout'
+import { EmailCodeStep } from './email-code-step'
 
 type View =
   | { kind: 'working' }
   | { kind: 'signed_in'; destination: string }
+  | { kind: 'verify'; email: string; destination: string; sessionId: string }
   | { kind: 'check_email'; emailHint: string | null; destination: string }
   | { kind: 'log_in'; emailHint: string | null; destination: string }
   | { kind: 'error' }
@@ -24,6 +28,7 @@ type View =
 const REDIRECT_DELAY_MS = 900
 const DONE_KEY = 'guest_welcome_done:'
 const TRACKED_KEY = 'guest_welcome_tracked:'
+const VERIFY_KEY = 'guest_welcome_verify:'
 
 function wait(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms))
@@ -41,6 +46,12 @@ function recall(key: string): string | null {
   } catch {
     return null
   }
+}
+
+function forget(key: string) {
+  try {
+    window.sessionStorage.removeItem(key)
+  } catch {}
 }
 
 function trackOnce(reply: ClaimReply, sessionId: string) {
@@ -74,8 +85,14 @@ export function CheckoutWelcome() {
       setView({ kind: 'error' })
       return
     }
+    const signedIn = !!window.localStorage.getItem('access_token')
+    const pending = parsePendingVerify(recall(`${VERIFY_KEY}${sessionId}`))
+    if (pending && signedIn) {
+      setView({ kind: 'verify', ...pending, sessionId })
+      return
+    }
     const finished = recall(`${DONE_KEY}${sessionId}`)
-    if (finished && window.localStorage.getItem('access_token')) {
+    if (finished && signedIn) {
       window.location.replace(finished)
       return
     }
@@ -86,6 +103,12 @@ export function CheckoutWelcome() {
         if (reply.status === 'signed_in' && reply.access_token) {
           window.localStorage.setItem('access_token', reply.access_token)
           if (reply.refresh_token) window.localStorage.setItem('refresh_token', reply.refresh_token)
+          const email = emailToVerify(reply)
+          if (email) {
+            remember(`${VERIFY_KEY}${sessionId}`, JSON.stringify({ email, destination }))
+            setView({ kind: 'verify', email, destination, sessionId })
+            return
+          }
           remember(`${DONE_KEY}${sessionId}`, destination)
           setView({ kind: 'signed_in', destination })
           await wait(REDIRECT_DELAY_MS)
@@ -105,6 +128,14 @@ export function CheckoutWelcome() {
       .catch(() => setView({ kind: 'error' }))
   }, [])
 
+  const verified = async (sessionId: string, destination: string) => {
+    forget(`${VERIFY_KEY}${sessionId}`)
+    remember(`${DONE_KEY}${sessionId}`, destination)
+    setView({ kind: 'signed_in', destination })
+    await wait(REDIRECT_DELAY_MS)
+    window.location.replace(destination)
+  }
+
   return (
     <main
       id="main-content"
@@ -123,6 +154,10 @@ export function CheckoutWelcome() {
             </a>
           ) : null}
         </>
+      ) : null}
+
+      {view.kind === 'verify' ? (
+        <EmailCodeStep email={view.email} onVerified={() => verified(view.sessionId, view.destination)} />
       ) : null}
 
       {view.kind === 'check_email' ? (

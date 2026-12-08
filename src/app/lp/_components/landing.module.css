@@ -10,13 +10,16 @@
   --lp-carbs: #f2a521;
   --lp-fat: #4d91e4;
   --lp-loop: 9s;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .stickyBar {
   position: fixed;
   inset: auto 0 0 0;
   z-index: 40;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
   background: linear-gradient(to top, #fff 70%, rgba(255, 255, 255, 0));
   transform: translateY(110%);
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -82,7 +85,7 @@
 
 .mini {
   position: relative;
-  height: 210px;
+  height: 220px;
   overflow: hidden;
   border-radius: 20px;
   background: #fff;

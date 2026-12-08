@@ -29,10 +29,13 @@ import { LandingReviews } from '../_components/reviews'
 import { LandingFooter } from '../_components/shell'
 import { END_CTA_ID, StickyCta } from '../_components/sticky-cta'
 import styles from '../_components/landing.module.css'
+import { LANDING_VIEWPORT } from '../_components/viewport'
 import { ChatDemo } from './chat-demo'
 import { McpPlanCard } from './plan-card'
 
 export const revalidate = 3600
+
+export const viewport = LANDING_VIEWPORT
 
 export const metadata: Metadata = {
   title: { absolute: 'Turn your AI agent into a personal trainer | Calorie MCP' },
@@ -67,9 +70,9 @@ const STATS = [
 ]
 
 const BENEFITS: readonly PhotoTileItem[] = [
-  { photo: 'salad', title: 'Lose fat', line: 'Stay under your calories, every day.' },
-  { photo: 'steak', title: 'Build muscle', line: 'Hit your protein, every day.' },
-  { photo: 'burger', title: 'Eat out', line: 'Restaurant meals, counted right.' },
+  { photo: 'salad-plate', title: 'Lose fat', line: 'Stay under your calories, every day.' },
+  { photo: 'steak-plate', title: 'Build muscle', line: 'Hit your protein, every day.' },
+  { photo: 'pizza', title: 'Eat out', line: 'Restaurant meals, counted right.' },
 ]
 
 const FEATURES: readonly FeatureItem[] = [
@@ -109,7 +112,16 @@ async function mcpPrices() {
 
 function GuessVsExact() {
   return (
-    <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-2 md:gap-5">
+    <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-mk-hair bg-white shadow-card md:col-span-2 md:aspect-[16/7] lg:col-span-1 lg:aspect-auto lg:min-h-[260px]">
+        <Image
+          src="/images/lp/burger-wide.webp"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 330px, (min-width: 768px) 720px, 100vw"
+          className="object-cover"
+        />
+      </div>
       <div className="rounded-[22px] border border-mk-hair bg-white p-7 shadow-card">
         <p className="text-sm font-semibold text-mk-muted">Your AI on its own</p>
         <p className="mt-5 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-mk-muted">
@@ -120,18 +132,11 @@ function GuessVsExact() {
         </div>
         <p className="mt-2 text-[13px] text-mk-muted">A guess</p>
       </div>
-      <div className="relative overflow-hidden rounded-[22px] border-2 border-brand bg-[#F0FCFD] p-7">
+      <div className="rounded-[22px] border-2 border-brand bg-[#F0FCFD] p-7">
         <p className="text-sm font-semibold text-brand-strong">With Calorie MCP</p>
         <p className="mt-5 text-[44px] font-bold leading-none tracking-[-0.035em] text-mk-ink tabular-nums">1,060 kcal</p>
         <p className="mt-3 text-[15px] text-mk-body">Big Mac 580 + large fries 480</p>
         <p className="mt-6 text-[13px] text-mk-muted">Looked up, not guessed</p>
-        <Image
-          src="/images/lp/burger.webp"
-          alt=""
-          width={150}
-          height={137}
-          className="absolute -bottom-3 -right-3 h-auto w-[112px] md:w-[140px]"
-        />
       </div>
     </div>
   )

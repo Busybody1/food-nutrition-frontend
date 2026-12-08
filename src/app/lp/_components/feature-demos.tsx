@@ -34,16 +34,16 @@ function SearchVisual() {
       <SearchField>
         <span className={styles.typeInSlow}>salmon</span>
       </SearchField>
-      <ul className="mt-3 space-y-1">
+      <ul className="mt-2 space-y-0.5">
         {SEARCH_ROWS.map((row, index) => (
           <li
             key={row.name}
-            className={`flex items-center justify-between rounded-xl px-3 py-2 ${styles.loopIn}`}
+            className={`flex items-center justify-between rounded-xl px-3 py-1.5 ${styles.loopIn}`}
             style={after(index * 0.15)}
           >
             <span>
-              <span className="block text-[14px] font-semibold">{row.name}</span>
-              <span className="block text-[12px] text-[var(--lp-muted)]">{row.protein}</span>
+              <span className="block text-[14px] font-semibold leading-5">{row.name}</span>
+              <span className="block text-[12px] leading-4 text-[var(--lp-muted)]">{row.protein}</span>
             </span>
             <span className="text-[14px] font-semibold tabular-nums">{row.kcal} kcal</span>
           </li>
@@ -320,18 +320,18 @@ const VISUALS: Record<FeatureKey, () => ReactNode> = {
 
 export function FeatureGrid({ items }: { items: readonly FeatureItem[] }) {
   return (
-    <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+    <ul className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
       {items.map((item) => {
         const Visual = VISUALS[item.key]
         return (
-          <li key={item.key} className="w-[82%] shrink-0 snap-center sm:w-auto">
+          <li key={item.key} className="min-w-0">
             <PlayWhenVisible className="marketing-preview-card">
-              <div className="border-b border-mk-hair bg-mk-stage p-3" aria-hidden="true">
+              <div className="border-b border-mk-hair bg-mk-stage p-2.5 sm:p-3" aria-hidden="true">
                 <div className={`${styles.mini} border border-mk-hair`}>
                   <Visual />
                 </div>
               </div>
-              <div className="p-5">
+              <div className="px-5 py-4 sm:p-5">
                 <h3 className="flex items-center gap-2 text-base font-semibold tracking-[-0.01em] text-mk-ink">
                   {item.title}
                   {item.badge ? (

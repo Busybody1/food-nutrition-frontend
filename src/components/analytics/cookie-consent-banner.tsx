@@ -30,7 +30,7 @@ export function CookieConsentBanner() {
     <div
       role="dialog"
       aria-label="Cookie settings"
-      className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-4"
+      className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-mk-hair bg-white p-4 shadow-lg sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[14px] leading-relaxed text-mk-ink">

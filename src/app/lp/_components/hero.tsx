@@ -27,22 +27,24 @@ export function LandingHero({
 }) {
   return (
     <section data-sheet-hero="">
-      <div className="marketing-sheet marketing-sheet--hero">
+      <div className="marketing-sheet marketing-sheet--hero pt-0">
         <div className="container-narrow absolute inset-x-0 top-0 z-20 mx-auto">
           <LandingTopBar productName={productName} />
         </div>
-        <div className="container-narrow relative pb-12 pt-14 text-center md:pb-16 md:pt-20">
+        <div className="container-narrow relative pb-12 pt-[84px] text-center sm:pt-[120px] md:pb-16 md:pt-36">
           <div className="relative">
-            <OrbitBackdrop marks={marks} />
+            <div className="hidden md:block">
+              <OrbitBackdrop marks={marks} />
+            </div>
             <div className="relative z-10">
-              <h1 className="marketing-display mx-auto max-w-3xl animate-rise-paint">{title}</h1>
-              <p className="marketing-lead mt-5 animate-rise-paint">{lead}</p>
-              <div id={HERO_CTA_ID} className="mt-8 flex justify-center animate-rise stagger-3">
+              <h1 className="marketing-display mx-auto max-w-3xl animate-rise-paint max-sm:text-[2.125rem]">{title}</h1>
+              <p className="marketing-lead mt-3 text-balance animate-rise-paint sm:mt-5">{lead}</p>
+              <div id={HERO_CTA_ID} className="mt-6 flex justify-center animate-rise stagger-3 sm:mt-8">
                 <LandingLink href={ctaHref} className={LANDING_CTA_CLASS}>
                   {ctaLabel}
                 </LandingLink>
               </div>
-              <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm text-mk-muted animate-rise stagger-4">
+              <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm text-mk-muted animate-rise stagger-4 sm:mt-5 sm:gap-x-5">
                 {trust.map((item) => (
                   <li key={item} className="flex items-center gap-1.5">
                     <Check className="h-4 w-4 shrink-0 text-mk-green" aria-hidden />
@@ -52,7 +54,7 @@ export function LandingHero({
               </ul>
             </div>
           </div>
-          <div className="relative z-10 mt-10 text-left animate-rise stagger-5 md:mt-14">{children}</div>
+          <div className="relative z-10 mt-8 text-left animate-rise stagger-5 md:mt-14">{children}</div>
         </div>
       </div>
     </section>
