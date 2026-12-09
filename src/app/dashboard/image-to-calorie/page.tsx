@@ -47,6 +47,7 @@ import {
   exampleResponse,
   limitCards,
   meterLabel,
+  emptyStateDescription,
   responseNotes,
   usageMissing,
   type CodeLanguage,
@@ -144,10 +145,14 @@ export default function ImageToCaloriePage() {
           <DashboardEmpty
             icon={Camera}
             title="Image to calories is not on this account"
-            description="Photo analysis comes with Enterprise and Custom plans."
+            description={emptyStateDescription(access)}
             action={
               <Button asChild size="sm" className="h-9">
-                <Link href="/contact">Contact sales</Link>
+                {access.photo_price_usd ? (
+                  <Link href="/dashboard/billing">See plans</Link>
+                ) : (
+                  <Link href="/contact">Contact sales</Link>
+                )}
               </Button>
             }
           />

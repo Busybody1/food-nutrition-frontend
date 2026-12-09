@@ -19,6 +19,7 @@ import {
   resolveSignupIntent,
 } from './attribution-core.ts'
 import { pixelProductsForPath, pixelProductsForRoute } from './pixel-routing.ts'
+import { META_PIXEL_IDS, metaEventName } from './meta-events.ts'
 
 const NOW = 1_800_000_000_000
 
@@ -154,4 +155,35 @@ test('landing pages pick their pixel from the rendered route, not the browser pa
   assert.deepEqual(pixelProductsForRoute('/', ['lp', 'unknown']), [])
   assert.deepEqual(pixelProductsForRoute('/dashboard', ['dashboard']), [])
   assert.deepEqual(pixelProductsForRoute('/mcp', ['mcp']), ['calorie_mcp'])
+})
+
+test('Meta click ids are captured, forwarded and sent only with consent', () => {
+  const stored = attributionFromUrl('https://landing.calorieapi.com/?fbclid=AbC123&x=1', NOW)
+  assert.equal(stored.fbclid, 'AbC123')
+  assert.equal(forwardedAdParams('?fbclid=AbC123&ref=x'), 'fbclid=AbC123')
+  const base = { cookieOppref: null, cookieObref: null, intent: 'mcp', nextPath: null }
+  const fromClick = buildSignupAttribution({ ...base, stored, adConsent: true })
+  assert.equal(fromClick.fbc, `fb.1.${NOW}.AbC123`)
+  const fromCookies = buildSignupAttribution({
+    ...base,
+    stored,
+    adConsent: true,
+    cookieFbc: 'fb.1.1.cookie',
+    cookieFbp: 'fb.1.1.browser',
+  })
+  assert.equal(fromCookies.fbc, 'fb.1.1.cookie')
+  assert.equal(fromCookies.fbp, 'fb.1.1.browser')
+  const refused = buildSignupAttribution({ ...base, stored, adConsent: false, cookieFbc: 'x', cookieFbp: 'y' })
+  assert.equal(refused.fbc, undefined)
+  assert.equal(refused.fbp, undefined)
+})
+
+test('each product has its own Meta pixel and events map to Meta names', () => {
+  assert.equal(META_PIXEL_IDS.calorie_api, '1163324809767200')
+  assert.equal(META_PIXEL_IDS.calorie_mcp, '2388253151935946')
+  assert.equal(metaEventName('calorie_mcp', 'trial_started'), 'StartTrial')
+  assert.equal(metaEventName('calorie_api', 'trial_started'), 'CompleteRegistration')
+  assert.equal(metaEventName('calorie_api', 'order_created'), 'Purchase')
+  assert.deepEqual(pixelProductsForRoute('/plans', ['lp', 'calorie-api', 'plans']), ['calorie_api'])
+  assert.deepEqual(pixelProductsForPath('/checkout/start'), [])
 })

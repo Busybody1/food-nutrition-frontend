@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { BarcodeIcon, BracketsCurlyIcon, DatabaseIcon, PulseIcon } from '@phosphor-icons/react/ssr'
 import { MarketingHighlightStats, MarketingSectionHeader } from '@/components/marketing/marketing-shell'
 import { MarketingSheet } from '@/components/marketing/marketing-sheet'
-import { apiCheckoutSignupPath } from '@/lib/mcp/checkout-intent'
+import { landingHref } from '@/lib/landing-host'
 import { FOOD_DATABASE_SIZE_LABEL, SITE_URL } from '@/lib/site'
 import { LANDING_CTA_CLASS } from '../_components/cta-class'
 import { FeatureGrid, type FeatureItem } from '../_components/feature-demos'
@@ -12,7 +12,7 @@ import { LandingEndCta, LandingHero } from '../_components/hero'
 import { LandingLink } from '../_components/landing-link'
 import { landingMetadata } from '../_components/landing-metadata'
 import { PhotoTiles, type PhotoTileItem } from '../_components/photo-tiles'
-import { fetchLandingPlans, type LandingPlan } from '../_components/plans'
+import { fetchLandingPlans } from '../_components/plans'
 import { PlayWhenVisible } from '../_components/play-when-visible'
 import { LandingReviews } from '../_components/reviews'
 import { LandingFooter } from '../_components/shell'
@@ -20,6 +20,7 @@ import { END_CTA_ID, StickyCta } from '../_components/sticky-cta'
 import styles from '../_components/landing.module.css'
 import { LANDING_VIEWPORT } from '../_components/viewport'
 import { CodeDemo } from './code-demo'
+import { PlanList, calls, paidPlans, photoPrice, usd } from './plan-list'
 
 export const revalidate = 3600
 
@@ -34,6 +35,7 @@ export const metadata: Metadata = landingMetadata({
 
 const SITE = SITE_URL.replace(/\/$/, '')
 const PRICING_HREF = `${SITE}/pricing`
+const PLANS_HREF = landingHref('landing', '/plans', SITE_URL)
 const CTA_LABEL = 'Get your API key'
 const FOOD_COUNT = FOOD_DATABASE_SIZE_LABEL.replace(/\s*foods?$/i, '')
 
@@ -50,16 +52,18 @@ const COVERAGE: readonly PhotoTileItem[] = [
   { photo: 'salad-plate', title: 'Fresh food', line: 'Verified values per 100 g.' },
 ]
 
-const FEATURES: readonly FeatureItem[] = [
-  { key: 'search', title: 'Food search', endpoint: 'GET /search/foods' },
-  { key: 'barcode', title: 'Barcode lookup', endpoint: 'GET /search/barcode/{upc}' },
-  { key: 'photo', title: 'Food photos', endpoint: 'POST /vision/calories', badge: 'Enterprise' },
-  { key: 'portion', title: 'Any portion size', endpoint: 'GET /calc/portion' },
-  { key: 'suggest', title: 'Autocomplete', endpoint: 'GET /search/suggest' },
-  { key: 'recipe', title: 'Recipe totals', endpoint: 'POST /calc/recipe' },
-  { key: 'targets', title: 'Daily targets', endpoint: 'GET /calc/macros' },
-  { key: 'nutrients', title: 'Full nutrition facts', endpoint: 'GET /foods/{id}' },
-]
+function features(photoBadge: string): readonly FeatureItem[] {
+  return [
+    { key: 'search', title: 'Food search', endpoint: 'GET /search/foods' },
+    { key: 'barcode', title: 'Barcode lookup', endpoint: 'GET /search/barcode/{upc}' },
+    { key: 'photo', title: 'Calories from photos', endpoint: 'POST /vision/calories', badge: photoBadge },
+    { key: 'portion', title: 'Any portion size', endpoint: 'GET /calc/portion' },
+    { key: 'suggest', title: 'Autocomplete', endpoint: 'GET /search/suggest' },
+    { key: 'recipe', title: 'Recipe totals', endpoint: 'POST /calc/recipe' },
+    { key: 'targets', title: 'Daily targets', endpoint: 'GET /calc/macros' },
+    { key: 'nutrients', title: 'Full nutrition facts', endpoint: 'GET /foods/{id}' },
+  ]
+}
 
 const FAQS: readonly LandingFaqItem[] = [
   { q: 'How do I start?', a: 'Pick a plan and pay. Enter the code we email you, then copy your key.' },
@@ -71,63 +75,8 @@ const FAQS: readonly LandingFaqItem[] = [
 
 const SPEED = [
   { name: 'Calorie API', calls: 1, time: '0.33 s', fill: 0.21, highlight: true },
-  { name: 'Another popular nutrition API', calls: 4, time: '1.14 to 1.56 s', fill: 1, highlight: false },
+  { name: 'Spoonacular', calls: 4, time: '1.14 to 1.56 s', fill: 1, highlight: false },
 ]
-
-function paidPlans(plans: LandingPlan[]): LandingPlan[] {
-  return plans
-    .filter(
-      (plan) =>
-        plan.id > 0 &&
-        plan.plan_tier !== 'mcp' &&
-        plan.monthly_price > 0 &&
-        plan.monthly_price < 900 &&
-        !['custom', 'enterprise'].includes(plan.name.toLowerCase())
-    )
-    .sort((a, b) => a.monthly_price - b.monthly_price)
-    .slice(0, 3)
-}
-
-function usd(amount: number): string {
-  return `$${Math.round(amount)}`
-}
-
-function calls(plan: LandingPlan): string {
-  return plan.monthly_quota.toLocaleString('en-US')
-}
-
-function checkoutHref(plan: LandingPlan): string {
-  return `${SITE}${apiCheckoutSignupPath(plan.id)}`
-}
-
-function PlanList({ plans }: { plans: LandingPlan[] }) {
-  return (
-    <ul className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3 md:gap-5">
-      {plans.map((plan, index) => (
-        <li key={plan.id} className="flex flex-col rounded-[22px] border border-mk-hair bg-white p-5 shadow-card sm:p-6">
-          <div className="flex items-center justify-between gap-3 sm:block">
-            <h3 className="text-base font-semibold text-mk-ink">{plan.name}</h3>
-            <p className="flex items-end gap-1.5 sm:mt-4">
-              <span className="text-[28px] font-bold leading-none tracking-[-0.03em] text-mk-ink tabular-nums sm:text-[44px] sm:tracking-[-0.035em]">
-                {usd(plan.monthly_price)}
-              </span>
-              <span className="text-[13px] text-mk-muted sm:pb-1 sm:text-[15px]">/ month</span>
-            </p>
-          </div>
-          <p className="mt-1 text-[13px] text-mk-muted sm:mt-2 sm:text-sm">{calls(plan)} calls a month</p>
-          <div className="mt-4 sm:mt-auto sm:pt-6">
-            <LandingLink
-              href={checkoutHref(plan)}
-              className={`${index === 0 ? 'btn-brand' : 'btn-brand-outline'} h-11 w-full px-2 text-[15px] font-semibold`}
-            >
-              {`Get ${plan.name}`}
-            </LandingLink>
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 function SpeedRace() {
   return (
@@ -155,9 +104,6 @@ function SpeedRace() {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-center text-[13px] text-mk-muted">
-        Time to show calories for 3 search results. Same computer, same foods, 8 Dec 2026.
-      </p>
     </PlayWhenVisible>
   )
 }
@@ -165,8 +111,10 @@ function SpeedRace() {
 export default async function CalorieApiLandingPage() {
   const plans = paidPlans(await fetchLandingPlans())
   const entry = plans[0]
-  const ctaHref = entry ? checkoutHref(entry) : PRICING_HREF
-  const trust = entry ? [`${usd(entry.monthly_price)} a month`, `${calls(entry)} calls`, 'Cancel any time'] : ['Cancel any time']
+  const ctaHref = PLANS_HREF
+  const photo = photoPrice(plans)
+  const featureItems = features(photo ? `${photo} each` : 'Enterprise')
+  const trust = entry ? [`From ${usd(entry.monthly_price)} a month`, `${calls(entry)} calls`, 'Cancel any time'] : ['Cancel any time']
 
   return (
     <div className={`marketing-page ${styles.page}`}>
@@ -202,7 +150,7 @@ export default async function CalorieApiLandingPage() {
         <MarketingSheet band aria-labelledby="api-features-heading">
           <div className="container-narrow">
             <MarketingSectionHeader id="api-features-heading" title="Everything your app needs" />
-            <FeatureGrid items={FEATURES} />
+            <FeatureGrid items={featureItems} />
           </div>
         </MarketingSheet>
 

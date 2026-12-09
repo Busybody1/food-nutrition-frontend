@@ -1,6 +1,7 @@
 export const ATTRIBUTION_STORAGE_KEY = 'cal_ad_attr'
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000
 export const CLICK_PARAM = 'oppref'
+export const META_CLICK_PARAM = 'fbclid'
 export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const
 const FIELD_MAX = 512
 const URL_MAX = 1024
@@ -10,6 +11,7 @@ export type SignupIntent = 'api' | 'mcp'
 
 export type StoredAttribution = {
   oppref?: string
+  fbclid?: string
   landing_url?: string
   captured_at: number
 } & Partial<Record<UtmKey, string>>
@@ -21,6 +23,8 @@ export type SignupAttribution = {
   oppref?: string
   obref?: string
   landing_url?: string
+  fbc?: string
+  fbp?: string
 } & Partial<Record<UtmKey, string>>
 
 function clip(value: string | null | undefined, max = FIELD_MAX): string | undefined {
@@ -38,11 +42,13 @@ export function attributionFromUrl(href: string, now: number): StoredAttribution
   const found: StoredAttribution = { captured_at: now }
   const oppref = clip(url.searchParams.get(CLICK_PARAM))
   if (oppref) found.oppref = oppref
+  const fbclid = clip(url.searchParams.get(META_CLICK_PARAM))
+  if (fbclid) found.fbclid = fbclid
   for (const key of UTM_KEYS) {
     const value = clip(url.searchParams.get(key))
     if (value) found[key] = value
   }
-  if (!found.oppref && !UTM_KEYS.some((key) => found[key])) return null
+  if (!found.oppref && !found.fbclid && !UTM_KEYS.some((key) => found[key])) return null
   found.landing_url = clip(`${url.origin}${url.pathname}`, URL_MAX)
   return found
 }
@@ -78,10 +84,17 @@ export function resolveSignupIntent(explicit: string | null | undefined, nextPat
   return 'api'
 }
 
+export function metaClickId(stored: StoredAttribution | null): string | undefined {
+  if (!stored?.fbclid) return undefined
+  return clip(`fb.1.${stored.captured_at}.${stored.fbclid}`)
+}
+
 export function buildSignupAttribution(input: {
   stored: StoredAttribution | null
   cookieOppref: string | null
   cookieObref: string | null
+  cookieFbc?: string | null
+  cookieFbp?: string | null
   intent: SignupIntent
   nextPath: string | null
   adConsent: boolean
@@ -99,13 +112,17 @@ export function buildSignupAttribution(input: {
     if (value) result[key] = value
   }
   if (input.stored?.landing_url) result.landing_url = input.stored.landing_url
+  const fbc = clip(input.cookieFbc) || metaClickId(input.stored)
+  if (fbc) result.fbc = fbc
+  const fbp = clip(input.cookieFbp)
+  if (fbp) result.fbp = fbp
   return result
 }
 
 export function forwardedAdParams(search: string): string {
   const source = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
   const kept = new URLSearchParams()
-  for (const key of [CLICK_PARAM, ...UTM_KEYS]) {
+  for (const key of [CLICK_PARAM, META_CLICK_PARAM, ...UTM_KEYS]) {
     const value = clip(source.get(key))
     if (value) kept.set(key, value)
   }

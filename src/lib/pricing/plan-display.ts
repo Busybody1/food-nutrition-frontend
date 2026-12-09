@@ -19,6 +19,7 @@ export interface PricingPlan {
   price_display_label?: string | null
 
   is_recommended?: boolean
+  photo_price_usd?: number | null
 }
 
 export function isEnterprisePlan(name: string): boolean {
@@ -58,6 +59,19 @@ function parseHighlights(value: unknown): string[] {
     .filter((item): item is string => typeof item === 'string')
     .map((item) => item.trim())
     .filter(Boolean)
+}
+
+export function photoPriceText(usd: number): string {
+  return `$${usd.toFixed(2)}`
+}
+
+export function photoPriceLine(plan: Pick<PricingPlan, 'photo_price_usd'>): string | null {
+  return plan.photo_price_usd ? `Food photos, ${photoPriceText(plan.photo_price_usd)} each` : null
+}
+
+function parsePhotoPrice(value: unknown): number | null {
+  const price = typeof value === 'number' ? value : typeof value === 'string' ? parseFloat(value) : NaN
+  return Number.isFinite(price) && price > 0 ? price : null
 }
 
 export function formatQuota(quota: number): string {
@@ -225,7 +239,8 @@ export const COMPARE_ROWS: CompareRow[] = [
   {
     feature: 'Image-to-calorie API',
     section: 'features',
-    getValue: (p) => isEnterprisePlan(p.name),
+    getValue: (p) =>
+      isEnterprisePlan(p.name) || (p.photo_price_usd ? `${photoPriceText(p.photo_price_usd)} a photo` : false),
   },
   {
     feature: 'Photo scans included',
@@ -332,6 +347,12 @@ export function transformPlanData(backendPlans: Record<string, unknown>[]): Pric
     const maxResultsRaw =
       plan.max_results_per_query != null ? parseIntField(plan.max_results_per_query) : undefined
     const maxResultsPerQuery = resolveResultsPerQuery(name, maxResultsRaw)
+    const photoPrice = parsePhotoPrice(plan.photo_price_usd)
+    const baseHighlights =
+      apiHighlights.length > 0
+        ? apiHighlights
+        : getPlanCardHighlights(name, monthlyQuota, rateLimit, maxApiKeys, maxResultsPerQuery)
+    const photoLine = photoPriceLine({ photo_price_usd: photoPrice })
 
     return {
       id: parseIntField(plan.id),
@@ -344,16 +365,23 @@ export function transformPlanData(backendPlans: Record<string, unknown>[]): Pric
       rate_limit_per_minute: rateLimit,
       max_api_keys: maxApiKeys != null && maxApiKeys > 0 ? maxApiKeys : undefined,
       max_results_per_query: maxResultsPerQuery,
-      highlights:
-        apiHighlights.length > 0
-          ? apiHighlights
-          : getPlanCardHighlights(name, monthlyQuota, rateLimit, maxApiKeys, maxResultsPerQuery),
+      highlights: photoLine ? [...baseHighlights, photoLine] : baseHighlights,
       stripe_test_price_id: plan.stripe_test_price_id as string | undefined,
       stripe_live_price_id: plan.stripe_live_price_id as string | undefined,
       price_display_label: priceLabel,
       is_recommended: plan.is_recommended === true,
+      photo_price_usd: photoPrice,
     }
   })
+}
+
+export function pricingFootnotes(plans: Pick<PricingPlan, 'photo_price_usd'>[]): string[] {
+  const price = plans.find((plan) => plan.photo_price_usd)?.photo_price_usd
+  if (!price) return PRICING_FOOTNOTES
+  return [
+    ...PRICING_FOOTNOTES,
+    `Food photos are ${photoPriceText(price)} a photo on every paid plan, added to your monthly bill. Only photos that return an estimate are billed.`,
+  ]
 }
 
 export const FALLBACK_PLANS: PricingPlan[] = []

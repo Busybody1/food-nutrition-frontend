@@ -41,6 +41,8 @@ export function signupAttribution(intentParam: string | null, nextPath: string |
     stored: consent ? activeAttribution(readStored(), Date.now()) : null,
     cookieOppref: consent ? browserCookie('__oppref') : null,
     cookieObref: consent ? browserCookie('__obref') : null,
+    cookieFbc: consent ? browserCookie('_fbc') : null,
+    cookieFbp: consent ? browserCookie('_fbp') : null,
     intent: resolveSignupIntent(intentParam, nextPath),
     nextPath,
     adConsent: consent,

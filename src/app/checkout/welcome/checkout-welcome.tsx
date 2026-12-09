@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { trackAdConversion } from '@/lib/ads/openai-pixel'
+import { trackConversion } from '@/lib/ads/conversions'
 import { claimGuestCheckout } from '@/lib/checkout/guest-api'
 import {
   CLAIM_POLL_ATTEMPTS,
@@ -58,7 +58,7 @@ function trackOnce(reply: ClaimReply, sessionId: string) {
   if (recall(`${TRACKED_KEY}${sessionId}`)) return
   const conversions = welcomeConversions(reply, sessionId)
   if (!conversions.length) return
-  for (const item of conversions) trackAdConversion(item.product, item.event, item.eventId, item.data)
+  for (const item of conversions) trackConversion(item.product, item.event, item.eventId, item.data)
   remember(`${TRACKED_KEY}${sessionId}`, '1')
 }
 

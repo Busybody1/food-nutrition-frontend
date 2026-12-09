@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { McpStarted } from './mcp-started'
 
 export const metadata: Metadata = {
-  title: 'Calorie MCP trial started',
+  title: 'Calorie MCP is ready',
   robots: { index: false, follow: false },
 }
 

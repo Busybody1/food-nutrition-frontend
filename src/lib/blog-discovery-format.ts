@@ -188,11 +188,11 @@ ${site.siteName} is a REST API for nutrition and food data. Developers use API k
 A calorie MCP is a Model Context Protocol server that looks up calories and macros for Claude Code and Cursor. It uses the same food catalog as the REST API. The assistant looks up calories and macros instead of guessing. Personal use is $29/month or $228/year. The MCP plan does not include the REST API. REST search, foods, calc, and vision return 403. The protocol specification is [Model Context Protocol](https://modelcontextprotocol.io).
 
 - [Calorie MCP server](${site.siteUrl}/mcp): connect Claude Code or Cursor and the eight tools
-- [Calorie MCP server pricing](${site.siteUrl}/mcp/pricing): $29/month or $228/year, 7-day trial
+- [Calorie MCP server pricing](${site.siteUrl}/mcp/pricing): $29/month or $228/year, 7-day trial on yearly
 - [Calorie MCP docs](${site.siteUrl}/docs/mcp): API key header, tool arguments, limits, photo input
 
-Paid limits: 20 calls/minute, 10000 calls/month, 25 foods per search, 150 photos/month.
-Trial: 7 days, card required, 5 calls/minute, 200 calls total, 10 photos.
+Paid limits: 20 calls/minute, 10000 calls/month, 25 foods per search, 200 photos/month.
+Trial: 7 days on the yearly plan, card required, 5 calls/minute, 200 calls total, 10 photos.
 
 ## Food database
 - More than 6.8 million food records spanning global cuisines and regional products - not limited to Western or US-only catalogs.

@@ -1,4 +1,4 @@
-export type ImageCalorieMeter = 'pilot' | 'credits' | 'mcp' | 'enterprise'
+export type ImageCalorieMeter = 'pilot' | 'credits' | 'mcp' | 'enterprise' | 'payg'
 export type ImageCalorieKeyProduct = 'rest' | 'mcp'
 
 export interface ImageCaloriePilotUsage {
@@ -33,6 +33,14 @@ export interface ImageCalorieEnterpriseUsage {
   resets_on: string | null
 }
 
+export interface ImageCaloriePaygUsage {
+  price_per_photo_usd: number
+  used_this_month: number
+  monthly_cap: number | null
+  resets_on: string | null
+  billing_ready: boolean | null
+}
+
 export interface ImageCalorieAccess {
   available: boolean
   meter: ImageCalorieMeter | null
@@ -46,6 +54,8 @@ export interface ImageCalorieAccess {
   credits: ImageCalorieCredits | null
   mcp: ImageCalorieMcpUsage | null
   enterprise: ImageCalorieEnterpriseUsage | null
+  payg: ImageCaloriePaygUsage | null
+  photo_price_usd: number | null
 }
 
 export const IMAGE_CALORIE_ENDPOINT = '/api/v1/vision/calories'
@@ -65,6 +75,8 @@ export const NO_IMAGE_CALORIE: ImageCalorieAccess = {
   credits: null,
   mcp: null,
   enterprise: null,
+  payg: null,
+  photo_price_usd: null,
 }
 
 type Json = Record<string, unknown>
@@ -89,7 +101,9 @@ function isoDate(value: unknown): string | null {
 }
 
 function meterOf(value: unknown): ImageCalorieMeter | null {
-  return value === 'pilot' || value === 'credits' || value === 'mcp' || value === 'enterprise' ? value : null
+  return value === 'pilot' || value === 'credits' || value === 'mcp' || value === 'enterprise' || value === 'payg'
+    ? value
+    : null
 }
 
 function normalizePilot(raw: unknown): ImageCaloriePilotUsage | null {
@@ -136,8 +150,28 @@ function normalizeEnterprise(raw: unknown): ImageCalorieEnterpriseUsage | null {
   }
 }
 
+function price(value: unknown): number | null {
+  const n = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+function normalizePayg(raw: unknown): ImageCaloriePaygUsage | null {
+  if (!isObject(raw)) return null
+  return {
+    price_per_photo_usd: price(raw.price_per_photo_usd) ?? 0.01,
+    used_this_month: count(raw.used_this_month),
+    monthly_cap: optionalCount(raw.monthly_cap),
+    resets_on: isoDate(raw.resets_on),
+    billing_ready: typeof raw.billing_ready === 'boolean' ? raw.billing_ready : null,
+  }
+}
+
 export function normalizeImageCalorieAccess(raw: unknown): ImageCalorieAccess {
-  if (!isObject(raw) || raw.available !== true) return NO_IMAGE_CALORIE
+  if (!isObject(raw)) return NO_IMAGE_CALORIE
+  if (raw.available !== true) {
+    const offered = price(raw.photo_price_usd)
+    return offered ? { ...NO_IMAGE_CALORIE, photo_price_usd: offered } : NO_IMAGE_CALORIE
+  }
   const meter = meterOf(raw.meter)
   if (!meter) return NO_IMAGE_CALORIE
   const formats = Array.isArray(raw.formats)
@@ -158,6 +192,8 @@ export function normalizeImageCalorieAccess(raw: unknown): ImageCalorieAccess {
     credits: meter === 'credits' ? normalizeCredits(raw.credits) : null,
     mcp: meter === 'mcp' ? normalizeMcp(raw.mcp) : null,
     enterprise: meter === 'enterprise' ? normalizeEnterprise(raw.enterprise) : null,
+    payg: meter === 'payg' ? normalizePayg(raw.payg) : null,
+    photo_price_usd: price(raw.photo_price_usd),
   }
 }
 

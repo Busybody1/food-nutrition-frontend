@@ -15,6 +15,8 @@ export function McpPlanCard({
   monthlyHref,
   annualHref,
   included,
+  trialLine,
+  monthlyLine,
   ctaLabel,
 }: {
   monthly: number
@@ -24,10 +26,13 @@ export function McpPlanCard({
   monthlyHref: string
   annualHref: string
   included: readonly string[]
+  trialLine: string
+  monthlyLine: string
   ctaLabel: string
 }) {
-  const [interval, setBilling] = useState<Interval>('month')
+  const [interval, setBilling] = useState<Interval>('year')
   const yearly = interval === 'year'
+  const lines = [...included, yearly ? trialLine : monthlyLine]
 
   return (
     <div className="mx-auto w-full max-w-[440px] rounded-[22px] border border-mk-hair bg-white shadow-float">
@@ -58,7 +63,7 @@ export function McpPlanCard({
         </p>
 
         <ul className="mt-6 space-y-3">
-          {included.map((line) => (
+          {lines.map((line) => (
             <li key={line} className="flex items-center gap-3 text-[15px] text-mk-ink">
               <Check className="h-4 w-4 shrink-0 text-mk-green" aria-hidden />
               {line}

@@ -16,6 +16,7 @@ import {
   mcpFaqsForTrial,
   mcpPricingLeadForTrial,
   mcpTrialChargeNote,
+  mcpMonthlyCtaLabel,
   mcpTrialClick,
   mcpTrialCtaLabel,
   safeNextPath,
@@ -90,7 +91,7 @@ export function McpPricingCard({ plan }: { plan: PricingPlan | null }) {
         plan_id: plan.id,
         billing_interval: chosen,
         success_url: `${origin}/mcp/started?session_id={CHECKOUT_SESSION_ID}${
-          trialDays && trialDays > 0 ? '&trial=1' : ''
+          chosen === 'year' && trialDays && trialDays > 0 ? '&trial=1' : ''
         }`,
         cancel_url: `${origin}/mcp/pricing?canceled=1`,
       })
@@ -143,12 +144,7 @@ export function McpPricingCard({ plan }: { plan: PricingPlan | null }) {
             onClick={() => void start('month')}
             disabled={pending !== null || offerPending}
           >
-            {mcpTrialCtaLabel({
-              opening: pending === 'month',
-              trialDays,
-              offerPending,
-              offerFailed,
-            })}
+            {mcpMonthlyCtaLabel(pending === 'month')}
           </button>
         </article>
 

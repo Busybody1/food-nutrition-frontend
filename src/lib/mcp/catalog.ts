@@ -20,14 +20,14 @@ export function mcpLandingLead(foodCountLabel: string): string {
 }
 
 export function mcpPricingLead(): string {
-  return `Calorie MCP pricing is $${MCP_MONTHLY_USD} a month, or $${MCP_ANNUAL_USD} a year. The 7-day trial requires a card. REST search, foods, calc, and vision return 403 on this plan.`
+  return `Calorie MCP pricing is $${MCP_MONTHLY_USD} a month, or $${MCP_ANNUAL_USD} a year. The 7-day trial is on the yearly plan and needs a card. REST search, foods, calc, and vision return 403 on this plan.`
 }
 
 export const MCP_PAID_LIMITS = {
   perMinute: 20,
   perMonth: 10000,
   results: 25,
-  visionMonth: 150,
+  visionMonth: 200,
   visionDay: 20,
 } as const
 
@@ -151,7 +151,7 @@ export const MCP_PAGE_FAQS: readonly FaqItem[] = [
   },
   {
     q: 'How much does a nutrition MCP server cost?',
-    a: 'Personal use is $29 a month, or $228 a year, which is $19 a month and $120 off the monthly price. The 7-day trial requires a card. Paid limits are 20 calls a minute, 10,000 calls a month, 25 foods per search, and 150 photos a month.',
+    a: 'Personal use is $29 a month, or $228 a year, which is $19 a month and $120 off the monthly price. The 7-day trial is on the yearly plan and needs a card. Paid limits are 20 calls a minute, 10,000 calls a month, 25 foods per search, and 200 photos a month.',
   },
   {
     q: 'Does the nutrition MCP plan include the REST API?',
@@ -180,7 +180,7 @@ export const MCP_FAQS: readonly FaqItem[] = [
   },
   {
     q: 'What are the nutrition MCP server trial limits?',
-    a: '7 days, card required. Trial: 5/min, 200 calls total, 10 results, 10 photos. Paid: 20/min, 10,000/month, 25 results, 150 photos/month, 20 photos/day.',
+    a: '7 days on the yearly plan, card required. Trial: 5/min, 200 calls total, 10 results, 10 photos. Paid: 20/min, 10,000/month, 25 results, 200 photos/month, 20 photos/day.',
   },
   {
     q: 'Can I use a nutrition MCP server in a commercial app?',
@@ -300,14 +300,18 @@ export function mcpTrialCtaLabel(input: {
   return 'Start 7-day trial'
 }
 
+export function mcpMonthlyCtaLabel(opening: boolean): string {
+  return opening ? 'Opening checkout' : 'Subscribe monthly'
+}
+
 export function mcpTrialChargeNote(trialDays: number | null): string | null {
   if (trialDays !== MCP_CARD_TRIAL_DAYS) return null
   return 'A card is required. We charge it after 5 days unless you cancel.'
 }
 
-const PUBLISHED_TRIAL_SENTENCE = 'The 7-day trial requires a card.'
+const PUBLISHED_TRIAL_SENTENCE = 'The 7-day trial is on the yearly plan and needs a card.'
 const CARD_TRIAL_SENTENCE =
-  'The 5-day trial requires a card. We charge it after 5 days unless you cancel.'
+  'The 5-day trial is on the yearly plan and needs a card. We charge it after 5 days unless you cancel.'
 const TRIAL_LIMITS_QUESTION = 'What are the nutrition MCP server trial limits?'
 
 export function mcpPricingLeadForTrial(text: string, trialDays: number | null): string {
@@ -322,8 +326,8 @@ export function mcpFaqsForTrial(items: readonly FaqItem[], trialDays: number | n
     return {
       ...item,
       a: item.a.replace(
-        '7 days, card required.',
-        '5 days, card required. We charge the card after 5 days unless you cancel.'
+        '7 days on the yearly plan, card required.',
+        '5 days on the yearly plan, card required. We charge the card after 5 days unless you cancel.'
       ),
     }
   })

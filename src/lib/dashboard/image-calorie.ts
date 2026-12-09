@@ -32,6 +32,7 @@ export function meterLabel(meter: ImageCalorieMeter | null): string {
   if (meter === 'credits') return 'Credits'
   if (meter === 'mcp') return 'MCP allowance'
   if (meter === 'enterprise') return 'Enterprise'
+  if (meter === 'payg') return 'Pay per photo'
   return 'Not available'
 }
 
@@ -67,6 +68,16 @@ function percentOf(used: number, cap: number | null): number | null {
 
 function ofCap(used: number, cap: number | null): string {
   return cap === null ? n(used) : `${n(used)} of ${n(cap)}`
+}
+
+export function dollarsText(usd: number): string {
+  return Number.isFinite(usd) && usd > 0 ? `$${usd.toFixed(2)}` : '$0.01'
+}
+
+export function emptyStateDescription(access: Pick<ImageCalorieAccess, 'photo_price_usd'>): string {
+  return access.photo_price_usd
+    ? `Food photos are ${dollarsText(access.photo_price_usd)} a photo on every paid plan.`
+    : 'Photo analysis comes with Enterprise and Custom plans.'
 }
 
 export function formatUploadLimit(bytes: number): string {
@@ -142,6 +153,33 @@ export function limitCards(access: ImageCalorieAccess): LimitCard[] {
         value: n(e.photo_monthly_cap),
         hint: 'Photo calls return 429 past this. Ask us to raise it',
         percent: percentOf(e.photos_used, e.photo_monthly_cap),
+      },
+    ]
+  }
+  if (access.meter === 'payg' && access.payg) {
+    const g = access.payg
+    const resets = utcDay(g.resets_on, false)
+    return [
+      {
+        key: 'month',
+        label: 'Photos this month',
+        value: n(g.used_this_month),
+        hint: resets ? `On this month's bill. Resets ${resets}` : "On this month's bill",
+        percent: null,
+      },
+      {
+        key: 'cost',
+        label: 'Price per photo',
+        value: dollarsText(g.price_per_photo_usd),
+        hint: 'Only photos that return an estimate',
+        percent: null,
+      },
+      {
+        key: 'cap',
+        label: 'Safety limit',
+        value: g.monthly_cap === null ? 'None' : n(g.monthly_cap),
+        hint: 'Photo calls return 429 past this. Ask us to raise it',
+        percent: percentOf(g.used_this_month, g.monthly_cap),
       },
     ]
   }
@@ -289,6 +327,21 @@ export function exampleResponse(access: ImageCalorieAccess): string {
       2
     )
   }
+  if (access.meter === 'payg') {
+    const g = access.payg
+    return JSON.stringify(
+      {
+        request_id: requestId,
+        price_per_photo_usd: g?.price_per_photo_usd || 0.01,
+        photos_this_month: 13,
+        monthly_cap: g?.monthly_cap ?? 25000,
+        resets_on: g?.resets_on || '2026-12-01',
+        estimate: EXAMPLE_ESTIMATE,
+      },
+      null,
+      2
+    )
+  }
   if (access.meter === 'credits') {
     const cost = access.credits?.cost_per_call || 1
     return JSON.stringify(
@@ -316,6 +369,8 @@ export function responseNotes(access: ImageCalorieAccess): string[] {
     notes.push('credits_remaining is your balance after this call.')
   } else if (access.meter === 'enterprise') {
     notes.push('photos_used includes the call you just made. photos_extra is how many are past the included photos this month.')
+  } else if (access.meter === 'payg') {
+    notes.push('photos_this_month includes the call you just made.')
   }
   return notes
 }
@@ -345,6 +400,14 @@ export function countingRules(access: ImageCalorieAccess): string[] {
     rules.push('Only calls that return an estimate count. A bad file (400), a file over the size limit (413) or a failed analysis (502) is free.')
     rules.push(`Past the safety limit of ${n(e?.photo_monthly_cap ?? 25000)} photos a month, calls return 429 until the 1st or until we raise it.`)
     rules.push('Send X-End-User-Id on photo calls too. Photos count toward that user.')
+  } else if (access.meter === 'payg') {
+    const g = access.payg
+    rules.push(`Each photo is ${dollarsText(g?.price_per_photo_usd ?? 0.01)}, added to your monthly bill.`)
+    rules.push('Only calls that return an estimate are billed. A bad file (400), a file over the size limit (413) or a failed analysis (502) is free.')
+    if (g?.monthly_cap) {
+      rules.push(`Past the safety limit of ${n(g.monthly_cap)} photos a month, calls return 429 until the 1st or until we raise it.`)
+    }
+    rules.push('Photo calls do not use your plan’s monthly request allowance.')
   } else if (access.meter === 'mcp') {
     rules.push('Calls here and photo calls from your MCP client draw from the same allowance.')
     rules.push('Only calls that return an estimate count toward the allowance.')
@@ -370,6 +433,11 @@ export function errorRows(meter: ImageCalorieMeter | null): ErrorRow[] {
     )
   } else if (meter === 'credits') {
     rows.push({ status: 402, code: 'insufficient_credits', meaning: 'Not enough credits for this call' })
+  } else if (meter === 'payg') {
+    rows.push(
+      { status: 403, code: 'image_calorie_billing_required', meaning: 'Photo billing is not on your subscription yet' },
+      { status: 429, code: 'image_calorie_monthly_photo_cap', meaning: 'Monthly photo safety limit reached. See resets_on' }
+    )
   } else if (meter === 'mcp') {
     rows.push({ status: 429, code: 'image_calorie_mcp_photo_limit', meaning: 'MCP photo allowance reached' })
   } else if (meter === 'enterprise') {

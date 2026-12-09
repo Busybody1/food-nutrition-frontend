@@ -6,7 +6,7 @@ import { MarketingSectionHeader } from '@/components/marketing/marketing-shell'
 import { Reveal } from '@/components/marketing/reveal'
 import {
   COMPARE_ROWS,
-  PRICING_FOOTNOTES,
+  pricingFootnotes,
   type PricingPlan,
   type CompareRow,
 } from '@/lib/pricing/plan-display'
@@ -166,7 +166,7 @@ export function PricingComparison({
 
           <Reveal delay={160}>
             <ul className="mt-8 space-y-2 text-sm text-mk-muted list-disc pl-5 max-w-3xl">
-              {PRICING_FOOTNOTES.map((note) => (
+              {pricingFootnotes(plans).map((note) => (
                 <li key={note}>{note}</li>
               ))}
             </ul>

@@ -110,14 +110,14 @@ test('trial buttons name the assigned length and only the 5-day arm states the c
   assert.equal(mcpTrialChargeNote(7), null)
   assert.equal(mcpTrialChargeNote(null), null)
   assert.match(mcpTrialChargeNote(5), /after 5 days/)
-  const lead = 'Calorie MCP pricing is $29 a month. The 7-day trial requires a card.'
+  const lead = 'Calorie MCP pricing is $29 a month. The 7-day trial is on the yearly plan and needs a card.'
   assert.equal(mcpPricingLeadForTrial(lead, 7), lead)
-  assert.match(mcpPricingLeadForTrial(lead, 5), /5-day trial requires a card/)
+  assert.match(mcpPricingLeadForTrial(lead, 5), /5-day trial is on the yearly plan/)
   const faqs = mcpFaqsForTrial(
-    [{ q: 'What are the nutrition MCP server trial limits?', a: '7 days, card required. Trial: 5/min.' }],
+    [{ q: 'What are the nutrition MCP server trial limits?', a: '7 days on the yearly plan, card required. Trial: 5/min.' }],
     5
   )
-  assert.match(faqs[0].a, /5 days, card required/)
+  assert.match(faqs[0].a, /5 days on the yearly plan, card required/)
   assert.match(faqs[0].a, /5\/min/)
 })
 

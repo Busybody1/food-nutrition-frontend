@@ -18,7 +18,7 @@ async function signedInCheckoutUrl(start: CheckoutStart, origin: string, cancelU
   if (start.product === 'mcp') {
     const planId = await fetchMcpPlanId()
     if (!planId) throw new Error('Checkout is closed until the MCP plan is active.')
-    const offer = await stripeAPI.getTrialOffer('mcp').catch(() => null)
+    const offer = start.interval === 'year' ? await stripeAPI.getTrialOffer('mcp').catch(() => null) : null
     const trial = offer?.trial_days && offer.trial_days > 0 ? '&trial=1' : ''
     const session = await stripeAPI.createCheckoutSession({
       plan_id: planId,

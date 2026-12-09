@@ -5,6 +5,7 @@ export type LandingPlan = {
   annual_price: number | null
   monthly_quota: number
   plan_tier: string
+  photo_price_usd: number | null
 }
 
 export async function fetchLandingPlans(tier?: string): Promise<LandingPlan[]> {
@@ -22,6 +23,7 @@ export async function fetchLandingPlans(tier?: string): Promise<LandingPlan[]> {
       annual_price: row.annual_price == null ? null : Number(row.annual_price),
       monthly_quota: Number(row.monthly_quota ?? 0),
       plan_tier: String(row.plan_tier ?? '').toLowerCase(),
+      photo_price_usd: Number(row.photo_price_usd) > 0 ? Number(row.photo_price_usd) : null,
     }))
   } catch {
     return []

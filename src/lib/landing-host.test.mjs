@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { LANDING_PAGES, getLandingAction, landingPageUrl } from './landing-host.ts'
+import { LANDING_PAGES, getLandingAction, landingHref, landingPageUrl } from './landing-host.ts'
 
 const LANDING_PATH = LANDING_PAGES.landing
 
@@ -70,4 +70,29 @@ test('the main site sends its copy of a landing page to the landing host', () =>
 test('landing page URLs live on their own subdomain', () => {
   assert.equal(landingPageUrl('landing', 'https://calorieapi.com'), 'https://landing.calorieapi.com/')
   assert.equal(landingPageUrl('mcp', 'https://www.calorieapi.com/'), 'https://mcp.calorieapi.com/')
+})
+
+test('the plans page lives on the landing host', () => {
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'landing.calorieapi.com', pathname: '/plans', search: '?utm_source=x' }),
+    { type: 'rewrite', pathname: '/lp/calorie-api/plans' }
+  )
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'landing.calorieapi.com', pathname: '/lp/calorie-api/plans', search: '?a=1' }),
+    { type: 'redirect', url: 'https://landing.calorieapi.com/plans?a=1' }
+  )
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'calorieapi.com', pathname: '/lp/calorie-api/plans', search: '?oppref=z' }),
+    { type: 'redirect', url: 'https://landing.calorieapi.com/plans?oppref=z' }
+  )
+  assert.deepEqual(
+    getLandingAction({ ...base, host: 'mcp.calorieapi.com', pathname: '/plans' }),
+    { type: 'redirect', url: 'https://calorieapi.com/plans' }
+  )
+  assert.equal(getLandingAction({ ...base, host: 'calorieapi.com', pathname: '/lp/calorie-api/other' }), null)
+})
+
+test('landing links use the subdomain in production and the plain path locally', () => {
+  assert.equal(landingHref('landing', '/plans', 'https://calorieapi.com'), 'https://landing.calorieapi.com/plans')
+  assert.equal(landingHref('landing', '/plans', 'http://localhost:3000'), 'http://localhost:3000/lp/calorie-api/plans')
 })

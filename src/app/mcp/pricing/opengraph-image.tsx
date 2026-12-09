@@ -9,6 +9,6 @@ export default function OgImage() {
   return buildOgImage({
     label: 'Pricing',
     title: MCP_PRICING_H1,
-    subtitle: '$29/month or $19/month annual. 7-day trial. MCP tools only.',
+    subtitle: '$29/month or $19/month annual. 7-day trial on annual. MCP tools only.',
   })
 }

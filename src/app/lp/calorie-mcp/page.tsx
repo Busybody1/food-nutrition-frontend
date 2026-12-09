@@ -51,7 +51,9 @@ const ANNUAL_HREF = `${SITE}${mcpCheckoutPath('year')}`
 const CTA_LABEL = 'Get your personal trainer'
 const FOOD_COUNT = FOOD_DATABASE_SIZE_LABEL.replace(/\s*foods?$/i, '')
 const OAUTH = mcpOauthConnectEnabled()
-const APPS = OAUTH ? 'Works in Claude, Claude Code and Cursor' : 'Works in Claude Code and Cursor'
+const APPS = OAUTH
+  ? 'Works in Claude, ChatGPT, Gemini, Grok, Claude Code, Cursor and any MCP app'
+  : 'Works in Claude Code and Cursor'
 
 const MARKS: readonly OrbitMark[] = [
   { icon: HamburgerIcon, ring: 2, angle: 200, tone: 'coral' },
@@ -80,7 +82,7 @@ const BENEFITS: readonly PhotoTileItem[] = [
 const FEATURES: readonly FeatureItem[] = [
   { key: 'search', title: 'Search any food' },
   { key: 'barcode', title: 'Barcode lookup' },
-  { key: 'photo', title: 'Food photos' },
+  { key: 'photo', title: 'Calories from photos' },
   { key: 'portion', title: 'Any portion size' },
   { key: 'suggest', title: 'Autocomplete' },
   { key: 'recipe', title: 'Recipe totals' },
@@ -91,14 +93,19 @@ const FEATURES: readonly FeatureItem[] = [
 const FAQS: readonly LandingFaqItem[] = [
   {
     q: 'Which apps does it work with?',
-    a: OAUTH ? 'Claude on the web, desktop and phone, plus Claude Code and Cursor.' : 'Claude Code and Cursor.',
+    a: OAUTH
+      ? 'Claude, ChatGPT, Gemini, Grok, Claude Code, Cursor and any other app that supports MCP.'
+      : 'Claude Code and Cursor.',
   },
-  { q: 'How does the free trial work?', a: 'You get 7 days free. Cancel before it ends and you pay nothing.' },
+  {
+    q: 'How does the free trial work?',
+    a: 'Pick yearly and you get 7 days free. Cancel before it ends and you pay nothing. Monthly starts right away.',
+  },
   { q: 'Where do the numbers come from?', a: `Our database of ${FOOD_DATABASE_SIZE_LABEL}, not the AI’s memory.` },
   {
     q: 'How long does setup take?',
     a: OAUTH
-      ? 'About two minutes. Add one link to Claude and sign in.'
+      ? 'About two minutes. Add one link to your AI app and sign in.'
       : 'About two minutes. Copy your key into Claude Code or Cursor.',
   },
   { q: 'Can I cancel any time?', a: 'Yes. Cancel from your account and you won’t be charged again.' },
@@ -150,7 +157,6 @@ export default async function CalorieMcpLandingPage() {
     'All 8 tools',
     `${MCP_PAID_LIMITS.perMonth.toLocaleString('en-US')} lookups a month`,
     `${MCP_PAID_LIMITS.visionMonth} food photos a month`,
-    '7 days free, cancel any time',
   ]
 
   return (
@@ -160,9 +166,9 @@ export default async function CalorieMcpLandingPage() {
           productName="Calorie MCP"
           title="Turn your AI agent into a personal trainer"
           lead="Exact calories for everything you eat."
-          ctaHref={MONTHLY_HREF}
+          ctaHref={ANNUAL_HREF}
           ctaLabel={CTA_LABEL}
-          trust={['7 days free', `Then $${price.monthly} a month`, 'Cancel any time']}
+          trust={['7 days free', `Then $${price.annualMonthly} a month, billed yearly`, 'Cancel any time']}
           marks={MARKS}
         >
           <ChatDemo apps={APPS} />
@@ -188,6 +194,7 @@ export default async function CalorieMcpLandingPage() {
                   Calorie MCP knows.
                 </>
               }
+              description="Your AI guesses every food, and each guess can be 100 calories off or more. By the end of the day, you might eat 500 calories more than it told you. To lose weight, you need exact numbers. Give your AI the tools that have them."
             />
             <GuessVsExact />
             <MarketingHighlightStats stats={STATS} className="mt-14 md:mt-20" />
@@ -212,14 +219,10 @@ export default async function CalorieMcpLandingPage() {
               monthlyHref={MONTHLY_HREF}
               annualHref={ANNUAL_HREF}
               included={included}
+              trialLine="7 days free, cancel any time"
+              monthlyLine="Cancel any time"
               ctaLabel={CTA_LABEL}
             />
-            <p className="mt-6 text-center text-sm text-mk-muted">
-              Building an app?{' '}
-              <a href="https://landing.calorieapi.com" className="font-medium text-brand-strong underline underline-offset-4">
-                Use the Calorie API
-              </a>
-            </p>
           </div>
         </MarketingSheet>
 
@@ -228,14 +231,14 @@ export default async function CalorieMcpLandingPage() {
         <LandingEndCta
           id={END_CTA_ID}
           title="Get your personal trainer"
-          description={`7 days free, then $${price.monthly} a month. Cancel any time.`}
-          ctaHref={MONTHLY_HREF}
+          description={`7 days free, then $${price.annualMonthly} a month, billed yearly. Cancel any time.`}
+          ctaHref={ANNUAL_HREF}
           ctaLabel={CTA_LABEL}
         />
       </main>
       <LandingFooter />
       <StickyCta>
-        <LandingLink href={MONTHLY_HREF} className={`${LANDING_CTA_CLASS} w-full`}>
+        <LandingLink href={ANNUAL_HREF} className={`${LANDING_CTA_CLASS} w-full`}>
           {CTA_LABEL}
         </LandingLink>
       </StickyCta>

@@ -8,7 +8,7 @@ import { useAuth } from '@/lib/hooks/use-auth'
 import { isDuplicateEmailMessage } from '@/lib/api/errors'
 import { safeNextPath } from '@/lib/mcp/catalog'
 import { signupAttribution } from '@/lib/ads/attribution'
-import { trackAdConversion } from '@/lib/ads/openai-pixel'
+import { trackConversion } from '@/lib/ads/conversions'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 
 export default function RegisterPage() {
@@ -81,7 +81,7 @@ export default function RegisterPage() {
       })
       if (result.success) {
         if (result.user?.id && attribution.intent === 'api' && attribution.ad_consent) {
-          trackAdConversion('calorie_api', 'trial_started', `api-signup-${result.user.id}`, {
+          trackConversion('calorie_api', 'trial_started', `api-signup-${result.user.id}`, {
             type: 'plan_enrollment',
           })
         }
