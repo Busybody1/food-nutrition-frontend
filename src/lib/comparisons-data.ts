@@ -4,6 +4,7 @@ import {
   FREE_TIER_LABEL,
   ENTRY_PLAN_LABEL,
   PRICING_SENTENCE,
+  ENTRY_PLAN_PRICE_USD,
 } from '@/lib/site'
 import type { FaqItem } from '@/lib/faq-data'
 
@@ -459,7 +460,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
       },
       {
         q: 'Does Calorie API offer image recognition like FatSecret?',
-        a: 'Yes on Enterprise: Calorie API has a photo-to-calorie API, with 5,000 photo scans a month included and then $0.01 per photo. Enterprise is priced by monthly users, from $150 a month. Self-serve plans remain a food-data API (search, barcode, details).',
+        a: `Yes. Calorie API has a photo-to-calorie API at POST /vision/calories. It is $0.01 a photo on paid monthly plans, from Basic at $${ENTRY_PLAN_PRICE_USD} a month. Enterprise includes 5,000 photos a month, then $0.01 each, and is priced by monthly users from $150 a month.`,
       },
       {
         q: 'Do I have to display attribution?',
