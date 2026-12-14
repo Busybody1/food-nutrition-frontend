@@ -292,7 +292,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       },
       {
         q: 'Is the response shape different for fallback products?',
-        a: 'Product, serving, and nutrition fields match. source is catalog for a local hit and openfoodfacts for a live Open Food Facts lookup, so you can show their notice and check those values before display.',
+        a: 'Product, serving, and nutrition fields match. source is catalog for a Calorie API food and openfoodfacts for a product whose data came from Open Food Facts, so you can show their notice and check those values before display.',
       },
       {
         q: 'Can I use barcode lookup in a commercial app?',
@@ -302,17 +302,13 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
         q: 'What should my app do when a 12-digit UPC is not found?',
         a: 'Retry once with a leading zero, which is the 13-digit EAN form of the same code, before showing manual search. The lookup matches the digits you send and does not try the other form for you.',
       },
-      {
-        q: 'Are Open Food Facts results stored in your catalog?',
-        a: 'No. A fallback result is fetched from Open Food Facts at lookup time, returned with source openfoodfacts, and is not written into the Calorie API catalog.',
-      },
     ],
     extraSections: [
       {
         title: 'How a barcode lookup is resolved',
         paragraphs: [
           'Each request runs the same steps. Non-digit characters are stripped from the code, so scanner output with dashes or spaces works as-is. The digits are matched exactly against the local catalog. On a miss, the same digits go to Open Food Facts. If neither the catalog nor Open Food Facts knows the code, the API returns HTTP 404 with "Food not found for barcode".',
-          `A local hit comes from a catalog of ${FOOD_DATABASE_SIZE_LABEL}, and source is catalog. A fallback hit comes from Open Food Facts at lookup time, is not stored in that catalog, and source is openfoodfacts. Both include product name, brand, serving metadata, macros per 100 g, and ingredients and allergens when that provider has them.`,
+          `A local hit comes from a catalog of ${FOOD_DATABASE_SIZE_LABEL}, and source is catalog. A fallback hit comes from Open Food Facts, and source is openfoodfacts. Both include product name, brand, serving metadata, macros per 100 g, and ingredients and allergens when that provider has them.`,
         ],
       },
       {

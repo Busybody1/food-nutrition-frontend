@@ -32,7 +32,7 @@ export const BARCODE_LOOKUP_CONTENT: DocsSectionContent = {
     },
     {
       kind: 'p',
-      text: 'Open Food Facts raw payloads include thousands of metadata fields. This endpoint returns the same product, serving, and nutrition fields for a catalog hit and a fallback. source is catalog or openfoodfacts. A fallback result is fetched for that request and is not written into the catalog. When source is openfoodfacts, show the Open Food Facts notice with the product.',
+      text: 'Open Food Facts raw payloads include thousands of metadata fields. This endpoint returns the same product, serving, and nutrition fields for a catalog hit and a fallback. source is catalog or openfoodfacts. When source is openfoodfacts, show the Open Food Facts notice with the product.',
     },
     { kind: 'h2', text: 'Handling misses', id: 'misses' },
     {

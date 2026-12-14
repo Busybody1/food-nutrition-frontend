@@ -349,7 +349,7 @@ class BarcodeFood {
       },
       {
         q: 'Do I need separate handling for local-catalog vs Open Food Facts products?',
-        a: 'One model class covers both. source is catalog for a Calorie API database hit and openfoodfacts for a live Open Food Facts lookup. Use it when you need to show the Open Food Facts notice or check those values before display.',
+        a: 'One model class covers both. source is catalog for a Calorie API food and openfoodfacts for a product whose data came from Open Food Facts. Use it when you need to show the Open Food Facts notice or check those values before display.',
       },
     ],
     related: [
