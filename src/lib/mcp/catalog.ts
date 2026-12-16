@@ -135,7 +135,7 @@ export const MCP_PAGE_FAQS: readonly FaqItem[] = [
   },
   {
     q: 'How do I connect a nutrition MCP server to Claude Code or Cursor?',
-    a: 'Start the trial, create an API key in the dashboard, and add the server URL with an X-API-Key header. Claude.ai, Claude Desktop, and Claude mobile use browser sign-in only after OAuth is enabled on the API.',
+    a: 'Start the trial, create an API key in the dashboard, and add the server URL with an X-API-Key header. Claude.ai, Claude Desktop, and Claude mobile connect with the sign-in screen instead of a key.',
   },
   {
     q: 'Can I track calories with Claude AI?',
