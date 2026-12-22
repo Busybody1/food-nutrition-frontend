@@ -108,6 +108,7 @@ export const cookiesSections: LegalSection[] = [
           '_gat - Throttles Google Analytics request rate; expires 1 minute',
           'hotjar_id (Hotjar, if applicable) - Tracks usage heatmaps; expires 1 year',
           'perf_metrics - Internal performance tracking; session-based',
+          'cal_ft - Remembers the first page you opened and the site that sent you, so we can see which pages lead to sign-ups; expires 30 days',
         ],
       },
       { type: 'p', text: '3.3 Functional Cookies' },

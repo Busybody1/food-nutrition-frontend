@@ -1,3 +1,5 @@
+import type { FirstTouch } from './first-touch-core'
+
 export const ATTRIBUTION_STORAGE_KEY = 'cal_ad_attr'
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000
 export const CLICK_PARAM = 'oppref'
@@ -25,6 +27,7 @@ export type SignupAttribution = {
   landing_url?: string
   fbc?: string
   fbp?: string
+  first_touch?: FirstTouch
 } & Partial<Record<UtmKey, string>>
 
 function clip(value: string | null | undefined, max = FIELD_MAX): string | undefined {
@@ -98,10 +101,12 @@ export function buildSignupAttribution(input: {
   intent: SignupIntent
   nextPath: string | null
   adConsent: boolean
+  firstTouch?: FirstTouch | null
 }): SignupAttribution {
   const result: SignupAttribution = { intent: input.intent, ad_consent: input.adConsent }
   const nextPath = clip(input.nextPath)
   if (nextPath) result.next_path = nextPath
+  if (input.firstTouch) result.first_touch = input.firstTouch
   if (!input.adConsent) return result
   const oppref = clip(input.cookieOppref) || input.stored?.oppref
   if (oppref) result.oppref = oppref

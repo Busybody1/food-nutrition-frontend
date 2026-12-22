@@ -10,6 +10,7 @@ import {
   type StoredAttribution,
 } from './attribution-core'
 import { browserCookie, hasAdConsent } from './consent'
+import { captureFirstTouch } from './first-touch'
 
 function readStored(): StoredAttribution | null {
   try {
@@ -46,5 +47,6 @@ export function signupAttribution(intentParam: string | null, nextPath: string |
     intent: resolveSignupIntent(intentParam, nextPath),
     nextPath,
     adConsent: consent,
+    firstTouch: captureFirstTouch(),
   })
 }

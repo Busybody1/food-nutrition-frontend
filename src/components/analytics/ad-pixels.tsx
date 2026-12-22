@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { usePathname, useSelectedLayoutSegments } from 'next/navigation'
 import { captureAdAttribution, clearAdAttribution } from '@/lib/ads/attribution'
 import { hasAdConsent, onConsentChange } from '@/lib/ads/consent'
+import { captureFirstTouch } from '@/lib/ads/first-touch'
 import { applyMetaPixels, trackMetaPageView } from '@/lib/ads/meta-pixel'
 import { applyPixels, trackPageView } from '@/lib/ads/openai-pixel'
 import { pixelProductsForRoute } from '@/lib/ads/pixel-routing'
@@ -21,6 +22,7 @@ export function AdPixels() {
   }, [])
 
   useEffect(() => {
+    captureFirstTouch()
     if (consent === null) return
     if (!consent) {
       clearAdAttribution()
