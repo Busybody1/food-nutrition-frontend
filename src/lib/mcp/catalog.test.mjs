@@ -30,7 +30,7 @@ test('the landing FAQ explains the service and the plan limits', () => {
   const questions = MCP_PAGE_FAQS.map((item) => item.q).join(' ')
   const answers = MCP_PAGE_FAQS.map((item) => item.a).join(' ')
   assert.match(MCP_LANDING_H1, /Calorie MCP/)
-  assert.match(mcpLandingMetaDescription(), /calorie MCP/)
+  assert.match(mcpLandingMetaDescription('4M+ foods'), /Calorie MCP/)
   assert.match(mcpLandingLead('4M+ foods'), /A calorie MCP is a Model Context Protocol server/)
   assert.match(questions, /What is a calorie MCP/)
   assert.match(questions, /What is a nutrition MCP server/)

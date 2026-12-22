@@ -17,6 +17,7 @@ import {
   mcpPricingLeadForTrial,
   mcpTrialChargeNote,
   mcpMonthlyCtaLabel,
+  mcpAppsLabel,
   mcpTrialClick,
   mcpTrialCtaLabel,
   safeNextPath,
@@ -43,7 +44,7 @@ const INCLUDED = [
   `${MCP_PAID_LIMITS.perMonth.toLocaleString()} calls a month`,
   `${MCP_PAID_LIMITS.results} foods per search`,
   `${MCP_PAID_LIMITS.visionMonth} photos a month`,
-  'Claude Code and Cursor',
+  mcpAppsLabel(),
   'Personal use. MCP tools only.',
 ]
 

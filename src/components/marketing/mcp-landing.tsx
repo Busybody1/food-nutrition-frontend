@@ -34,6 +34,9 @@ import {
   annualAsMonthlyUsd,
   annualSavingsUsd,
   mcpEndpoint,
+  foodLogSentence,
+  mcpAppsChoiceLabel,
+  mcpAppsLabel,
   mcpOauthConnectEnabled,
 } from '@/lib/mcp/catalog'
 import { FOOD_DATABASE_SIZE_LABEL } from '@/lib/site'
@@ -82,7 +85,7 @@ export function McpLanding() {
         <McpEndpointBar endpoint={endpoint} />
         <div className="mt-6">
           <MarketingTrustPills
-            items={[mcpOauthConnectEnabled() ? 'Claude, Claude Code, and Cursor' : 'Claude Code and Cursor', 'Cancel anytime']}
+            items={[mcpAppsLabel(), 'Cancel anytime']}
           />
         </div>
       </MarketingSheetHero>
@@ -106,11 +109,15 @@ export function McpLanding() {
         <div className="container-narrow">
           <MarketingSectionHeader
             id="mcp-connect-heading"
-            title="Connect Claude Code and Cursor"
-            description="Paste this calorie MCP config into Claude Code or Cursor. Replace YOUR_KEY after checkout."
+            title={`Connect ${mcpAppsLabel()}`}
+            description={
+              mcpOauthConnectEnabled()
+                ? 'Claude.ai, Claude Desktop, and Claude mobile sign in, with no key to paste. For Claude Code or Cursor, replace YOUR_KEY after checkout.'
+                : 'Paste this calorie MCP config into Claude Code or Cursor. Replace YOUR_KEY after checkout.'
+            }
           />
           <Reveal className="mx-auto max-w-3xl">
-            <McpConnectPanel initialTab="claude-code" appearance="marketing" />
+            <McpConnectPanel initialTab={mcpOauthConnectEnabled() ? 'claude' : 'claude-code'} appearance="marketing" />
           </Reveal>
         </div>
       </section>
@@ -141,15 +148,15 @@ export function McpLanding() {
         <div className="container-narrow">
           <MarketingSectionHeader
             id="mcp-tracker-heading"
-            title="Calorie tracker MCP for Claude Code and Cursor"
+            title={`Calorie tracker MCP for ${mcpAppsLabel()}`}
             description={
               <>
-                Use Calorie MCP as your calorie tracker. Tell Claude Code or Cursor what you ate, like
+                Use Calorie MCP as your calorie tracker. Tell {mcpAppsChoiceLabel()}{' '}
+                what you ate, like
                 &quot;150 g chicken breast and 200 g cooked rice for lunch&quot;. It looks each food up in{' '}
-                {FOOD_DATABASE_SIZE_LABEL}, scales it to your grams, and adds the meal to a log file in
-                your project, like food-log.md. Ask for today&apos;s total or this week&apos;s average and
-                it reads the file back. The numbers come from the catalog, not the model&apos;s memory,
-                and the log stays with you, not on our servers. ${MCP_MONTHLY_USD} a month or
+                {FOOD_DATABASE_SIZE_LABEL} and scales it to your grams. {foodLogSentence()}{' '}
+                The numbers come from the catalog, not the model&apos;s memory, and the log stays with you, not on our
+                servers. ${MCP_MONTHLY_USD} a month or
                 ${MCP_ANNUAL_USD} a year. See{' '}
                 <Link href="/mcp/pricing" className={INLINE_LINK_CLASS}>
                   Calorie MCP server pricing

@@ -8,15 +8,23 @@ export const MCP_LANDING_H1 = 'Calorie MCP: nutrition MCP server for Claude and 
 export const MCP_LANDING_META_TITLE = 'Nutrition MCP and Calorie Tracker MCP for Claude and Cursor'
 export const MCP_PRICING_H1 = 'Calorie MCP server pricing'
 
-export function mcpLandingMetaDescription(): string {
-  return `This calorie MCP is a nutrition MCP and calorie tracker for Claude Code and Cursor. Each food you log is looked up, not guessed. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`
+export function mcpAppsLabel(): string {
+  return mcpOauthConnectEnabled() ? 'Claude, Claude Code, and Cursor' : 'Claude Code and Cursor'
+}
+
+export function mcpAppsChoiceLabel(): string {
+  return mcpOauthConnectEnabled() ? 'Claude, Claude Code, or Cursor' : 'Claude Code or Cursor'
+}
+
+export function mcpLandingMetaDescription(foodCountLabel: string): string {
+  return `Calorie MCP is a nutrition MCP server and calorie tracker for ${mcpAppsLabel()}. Look up ${foodCountLabel}, not guesses. $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`
 }
 
 export function mcpLandingLead(foodCountLabel: string): string {
   const apps = mcpOauthConnectEnabled()
-    ? 'Claude.ai, Claude Desktop, and Claude mobile use the sign-in screen.'
+    ? 'Claude.ai, Claude Desktop, and Claude mobile use the sign-in screen. Claude Code and Cursor use an API key.'
     : 'Browser sign-in for Claude apps is off until OAuth is enabled.'
-  return `A calorie MCP is a Model Context Protocol server that looks up calories and macros for Claude Code and Cursor. The catalog covers ${foodCountLabel}. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year. The numbers come from the catalog, not from the model guessing. ${apps}`
+  return `A calorie MCP is a Model Context Protocol server that looks up calories and macros for ${mcpAppsLabel()}. The catalog covers ${foodCountLabel}. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year. The numbers come from the catalog, not from the model guessing. ${apps}`
 }
 
 export function mcpPricingLead(): string {
@@ -48,11 +56,15 @@ export type McpTool = {
 export const MCP_CONNECT_STEPS = [
   {
     name: 'Start the calorie MCP trial',
-    text: 'A card is required. The API key is shown once in the dashboard.',
+    text: mcpOauthConnectEnabled()
+      ? 'A card is required. Claude Code and Cursor need the API key, shown once in the dashboard. The Claude apps do not.'
+      : 'A card is required. The API key is shown once in the dashboard.',
   },
   {
-    name: 'Connect Claude Code or Cursor',
-    text: 'Paste the server URL and the X-API-Key header into Claude Code or Cursor.',
+    name: `Connect ${mcpAppsChoiceLabel()}`,
+    text: mcpOauthConnectEnabled()
+      ? 'In Claude.ai, add the server URL as a custom connector and sign in. In Claude Code or Cursor, paste the server URL and the X-API-Key header.'
+      : 'Paste the server URL and the X-API-Key header into Claude Code or Cursor.',
   },
   {
     name: 'Track calories in the chat',
@@ -124,26 +136,33 @@ export function claudeAppsConnectSentence(): string {
   return 'Claude Code and Cursor use an API key header. Browser sign-in for Claude apps stays off until the API enables OAuth.'
 }
 
+export function foodLogSentence(): string {
+  const file = 'In Claude Code and Cursor, ask it to keep the log in a file in your project, like food-log.md, and it reads the file back for the week.'
+  return mcpOauthConnectEnabled() ? `${file} In the Claude apps, the log is the conversation.` : file
+}
+
 export const MCP_PAGE_FAQS: readonly FaqItem[] = [
   {
     q: 'What is a calorie MCP?',
-    a: 'A calorie MCP is a Model Context Protocol server that looks up calories and macros. Claude Code and Cursor call Calorie API with an API key. It covers foods, portions, recipes, barcodes, daily calorie targets, and food photos. The numbers come from the catalog, not from the model guessing. Your food log stays in a file you control.',
+    a: `A calorie MCP is a Model Context Protocol server that looks up calories and macros. ${claudeAppsConnectSentence()} It covers foods, portions, recipes, barcodes, daily calorie targets, and food photos. The numbers come from the catalog, not from the model guessing. Your food log stays in your chat or in a file you control.`,
   },
   {
     q: 'What is a nutrition MCP server?',
-    a: 'A nutrition MCP server is a calorie MCP: a Model Context Protocol endpoint that looks up foods, portions, recipes, barcodes, daily calorie targets, and food photos. Claude Code and Cursor call it with an API key. The numbers come from the catalog, not from the model guessing.',
+    a: `A nutrition MCP server is a calorie MCP: a Model Context Protocol endpoint that looks up foods, portions, recipes, barcodes, daily calorie targets, and food photos. ${claudeAppsConnectSentence()} The numbers come from the catalog, not from the model guessing.`,
   },
   {
-    q: 'How do I connect a nutrition MCP server to Claude Code or Cursor?',
-    a: 'Start the trial, create an API key in the dashboard, and add the server URL with an X-API-Key header. Claude.ai, Claude Desktop, and Claude mobile connect with the sign-in screen instead of a key.',
+    q: `How do I connect a nutrition MCP server to ${mcpAppsChoiceLabel()}?`,
+    a: mcpOauthConnectEnabled()
+      ? 'Start the trial first. In Claude.ai, open Connectors, add a custom connector with the server URL, and sign in with the same account. It then works in Claude Desktop and Claude mobile too. In Claude Code or Cursor, create an API key in the dashboard and add the server URL with an X-API-Key header.'
+      : 'Start the trial, create an API key in the dashboard, and add the server URL with an X-API-Key header.',
   },
   {
     q: 'Can I track calories with Claude AI?',
-    a: 'Yes. Ask for a food and a gram weight. The assistant calls search_foods, then calculate_portion on the food_id that search returned. Ask it to keep the log in a file, like food-log.md, and it adds each meal there.',
+    a: `Yes. Ask for a food and a gram weight. The assistant calls search_foods, then calculate_portion on the food_id that search returned. ${foodLogSentence()}`,
   },
   {
     q: 'Is this a calorie tracker MCP?',
-    a: 'Yes, in Claude Code and Cursor. Tell the assistant what you ate and ask it to keep the log in a file in your project, like food-log.md. Each entry is a catalog lookup scaled to your grams, and the assistant adds up the day or the week from that file. The log is yours: we do not store it on our servers, so there are no app screens or charts.',
+    a: `Yes, in ${mcpAppsLabel()}. Tell the assistant what you ate. Each entry is a catalog lookup scaled to your grams, and the assistant adds up the day. ${foodLogSentence()} The log is yours: we do not store it on our servers, so there are no app screens or charts.`,
   },
   {
     q: 'How do I estimate calories from a food photo?',
@@ -171,7 +190,7 @@ export const MCP_FAQS: readonly FaqItem[] = [
   {
     q: 'Which clients can connect to a nutrition MCP server?',
     a: mcpOauthConnectEnabled()
-      ? 'Claude Code and Cursor send an X-API-Key header. Claude.ai, Claude Desktop, and Claude mobile add the server URL and open a Calorie API sign-in. Approve access there. The account must be on the MCP plan. Do not paste the API key into those apps.'
+      ? 'Claude Code and Cursor send an X-API-Key header. For the Claude apps, add the server URL as a custom connector in Claude.ai and approve the Calorie API sign-in. The connector then works in Claude Desktop and Claude mobile. The account must be on the MCP plan. Do not paste the API key into those apps.'
       : 'Claude Code and Cursor send an X-API-Key header. Browser sign-in for Claude.ai, Claude Desktop, and Claude mobile stays off until the API enables OAuth. The account must be on the MCP plan.',
   },
   {
@@ -255,8 +274,9 @@ export function claudeOAuthSteps(url: string = mcpEndpoint()): string {
     `Server URL: ${url}`,
     'Transport: HTTP (streamable)',
     'Auth: OAuth sign-in. Do not paste an API key.',
-    'In Claude.ai, Claude Desktop, or Claude mobile, add this URL as a custom connector.',
+    'In Claude.ai, open Connectors and add this URL as a custom connector.',
     'Approve the Calorie API consent screen. The account must be on the MCP plan.',
+    'The connector then works in Claude Desktop and Claude mobile on the same Claude account.',
   ].join('\n')
 }
 

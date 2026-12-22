@@ -20,6 +20,7 @@ import { isContactSalesPlan, isEnterprisePlan, type PricingPlan } from '@/lib/pr
 import { DEFAULT_ENTERPRISE_PRICING, fromPriceLabel, type EnterprisePricing } from '@/lib/enterprise/model'
 import { isRestPaidPlan, restSubscribeLabel, restTrialChargeNote } from '@/lib/billing/trial-offer'
 import { useTrialOffer } from '@/lib/billing/use-trial-offer'
+import { mcpAppsChoiceLabel } from '@/lib/mcp/catalog'
 import { cn } from '@/lib/utils/cn'
 import { BuildingsIcon, CrownIcon, LightningIcon, StarIcon } from '@phosphor-icons/react/ssr'
 import type { HeroMark } from '@/components/marketing/hero-backdrop'
@@ -195,7 +196,7 @@ export function PricingContent({
         }
       >
         <p className="mt-6 text-sm text-mk-muted">
-          Using Claude Code or Cursor?{' '}
+          Using {mcpAppsChoiceLabel()}?{' '}
           <Link
             href="/mcp/pricing"
             className="rounded-sm font-medium text-brand-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"

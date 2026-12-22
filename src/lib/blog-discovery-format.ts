@@ -1,3 +1,5 @@
+import { claudeAppsConnectSentence, mcpAppsChoiceLabel, mcpAppsLabel } from './mcp/catalog.ts'
+
 export type BlogDiscoveryPost = {
   slug: string
   title: string
@@ -185,17 +187,17 @@ export function buildLlmsTxtFromInput(
 ${site.siteName} is a REST API for nutrition and food data. Developers use API keys (X-API-Key header) or JWT from the dashboard to power meal logging, macro tracking, barcode scanning, and autocomplete in health and fitness apps.
 
 ## Calorie MCP
-A calorie MCP is a Model Context Protocol server that looks up calories and macros for Claude Code and Cursor. It uses the same food catalog as the REST API. The assistant looks up calories and macros instead of guessing. Personal use is $29/month or $228/year. The MCP plan does not include the REST API. REST search, foods, calc, and vision return 403. The protocol specification is [Model Context Protocol](https://modelcontextprotocol.io).
+A calorie MCP is a Model Context Protocol server that looks up calories and macros for ${mcpAppsLabel()}. ${claudeAppsConnectSentence()} It uses the same food catalog as the REST API. The assistant looks up calories and macros instead of guessing. Personal use is $29/month or $228/year. The MCP plan does not include the REST API. REST search, foods, calc, and vision return 403. The protocol specification is [Model Context Protocol](https://modelcontextprotocol.io).
 
-- [Calorie MCP server](${site.siteUrl}/mcp): connect Claude Code or Cursor and the eight tools
+- [Calorie MCP server](${site.siteUrl}/mcp): connect ${mcpAppsChoiceLabel()} and the eight tools
 - [Calorie MCP server pricing](${site.siteUrl}/mcp/pricing): $29/month or $228/year, 7-day trial on yearly
-- [Calorie MCP docs](${site.siteUrl}/docs/mcp): API key header, tool arguments, limits, photo input
+- [Calorie MCP docs](${site.siteUrl}/docs/mcp): sign-in or API key header, tool arguments, limits, photo input
 
 Paid limits: 20 calls/minute, 10000 calls/month, 25 foods per search, 200 photos/month.
 Trial: 7 days on the yearly plan, card required, 5 calls/minute, 200 calls total, 10 photos.
 
 ## Food database
-- More than 6.8 million food records spanning global cuisines and regional products - not limited to Western or US-only catalogs.
+- Millions of food records spanning global cuisines and regional products - not limited to Western or US-only catalogs.
 - Coverage includes packaged goods, branded items, restaurant-style entries, and culturally diverse ingredients across markets worldwide.
 - Barcode (UPC/EAN) lookup for retail products; text search and suggest for common and regional food names.
 - Verified foods filter for higher-confidence nutrition values.

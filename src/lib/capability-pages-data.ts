@@ -1,6 +1,7 @@
 import { API_CONFIG } from '@/lib/config/api'
 import { ENTRY_PLAN_CALLS, ENTRY_PLAN_PRICE_USD, FOOD_DATABASE_SIZE_LABEL, FREE_TIER_CALLS } from '@/lib/site'
 import type { FaqItem } from '@/lib/faq-data'
+import { mcpAppsChoiceLabel } from '@/lib/mcp/catalog'
 
 const API_BASE = API_CONFIG.baseURL.replace(/\/$/, '')
 
@@ -111,7 +112,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
         paragraphs: [
           `Every plan gets the same food nutrition API: food search, suggest, barcode lookup, food details by ID, and calories, protein, carbs, and fat per 100 g across ${FOOD_DATABASE_SIZE_LABEL}. Plans change the monthly quota, the per-minute rate, how many foods a search returns, and whether a production app may use the data commercially.`,
           `The free tier is ${new Intl.NumberFormat('en-US').format(FREE_TIER_CALLS)} calls a month at 10 a minute, with no card, for development and personal projects. Basic is $${ENTRY_PLAN_PRICE_USD} a month for ${new Intl.NumberFormat('en-US').format(ENTRY_PLAN_CALLS)} calls and Core is $50 for 150,000; both are still non-commercial. Commercial use starts on Plus, $150 a month for 1,000,000 calls at 200 a minute, with the X-API-Usage-Type: commercial header. Food photos are $0.01 each on paid monthly plans. Enterprise is priced by your app's monthly users, starts at $150 a month, and includes 5,000 photos a month.`,
-          'A nutrition API is a different purchase from a calorie MCP. The Calorie MCP plan is for one person using Claude Code or Cursor, and it cannot call these REST endpoints. An app that shows food data to other people needs one of the plans above.',
+          `A nutrition API is a different purchase from a calorie MCP. The Calorie MCP plan is for one person using ${mcpAppsChoiceLabel()}, and it cannot call these REST endpoints. An app that shows food data to other people needs one of the plans above.`,
         ],
       },
       {
@@ -186,7 +187,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       },
       {
         q: 'Do you offer an API for food calories and calorie estimation from photos?',
-        a: 'Calories are named fields on each food, which is the API for food calories most trackers need. Yes for photos too: POST /vision/calories is $0.01 a photo on paid monthly plans, Enterprise includes 5,000 photos a month, and the personal Calorie MCP plan includes 200 a month for Claude Code and Cursor. Calorie estimation here means resolving foods and scaling per-100g values by grams, including recipe lines you already parsed.',
+        a: 'Calories are named fields on each food, which is the API for food calories most trackers need. Yes for photos too: POST /vision/calories is $0.01 a photo on paid monthly plans, Enterprise includes 5,000 photos a month, and the personal Calorie MCP plan includes 200 a month for your own assistant. Calorie estimation here means resolving foods and scaling per-100g values by grams, including recipe lines you already parsed.',
       },
       {
         q: 'How does the barcode food API behave on a miss?',

@@ -17,7 +17,7 @@ import { buildMcpLandingJsonLd } from '@/lib/mcp/landing-jsonld'
 import { buildBreadcrumbJsonLd } from '@/lib/seo-jsonld'
 import { FOOD_DATABASE_SIZE_LABEL, ORGANIZATION_ID, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
 
-const DESCRIPTION = mcpLandingMetaDescription()
+const DESCRIPTION = mcpLandingMetaDescription(FOOD_DATABASE_SIZE_LABEL)
 const LEAD = mcpLandingLead(FOOD_DATABASE_SIZE_LABEL)
 
 export const metadata: Metadata = buildPageMetadata({

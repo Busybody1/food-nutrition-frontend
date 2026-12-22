@@ -4,7 +4,7 @@ import { MarketingIconDisc, discToneAt } from '@/components/marketing/marketing-
 import { MarketingSheet, MarketingSplit, MarketingSplitCopy } from '@/components/marketing/marketing-sheet'
 import { McpTranscript } from '@/components/marketing/mcp-transcript'
 import { Reveal } from '@/components/marketing/reveal'
-import { MCP_ANNUAL_USD, MCP_FEATURE_TITLES, MCP_MONTHLY_USD, MCP_PRODUCT_NAME } from '@/lib/mcp/catalog'
+import { MCP_ANNUAL_USD, MCP_FEATURE_TITLES, MCP_MONTHLY_USD, MCP_PRODUCT_NAME, mcpAppsLabel } from '@/lib/mcp/catalog'
 import { FOOD_DATABASE_SIZE_LABEL } from '@/lib/site'
 
 const FEATURE_ICONS = [MagnifyingGlassIcon, CameraIcon, ScalesIcon, ForkKnifeIcon, BarcodeIcon, TargetIcon]
@@ -24,7 +24,7 @@ export function HomeMcpSection() {
               <MarketingSplitCopy
                 titleId="home-mcp-heading"
                 title="Calorie data inside Claude and Cursor"
-                description={`A calorie MCP lets Claude Code and Cursor look up calories and macros instead of guessing. The catalog covers ${FOOD_DATABASE_SIZE_LABEL}.`}
+                description={`A calorie MCP lets ${mcpAppsLabel()} look up calories and macros instead of guessing. The catalog covers ${FOOD_DATABASE_SIZE_LABEL}.`}
                 actions={
                   <>
                     <TrackedCtaLink href="/mcp/pricing" eventLabel="Start trial" className="btn-brand">

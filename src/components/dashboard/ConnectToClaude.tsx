@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Terminal } from 'lucide-react'
 import { McpConnectPanel } from '@/components/marketing/mcp-connect-panel'
-import { mcpOauthConnectEnabled } from '@/lib/mcp/catalog'
+import { mcpAppsChoiceLabel, mcpOauthConnectEnabled } from '@/lib/mcp/catalog'
 import { isApiKeyPlaintext, type ApiKeyRecord } from '@/lib/api/api-keys'
 import {
   DashboardPanelBody,
@@ -17,7 +17,7 @@ export function ConnectToClaude({ apiKeys }: { apiKeys: ApiKeyRecord[] }) {
     <section className="dashboard-panel" aria-labelledby="connect-claude-heading">
       <DashboardPanelHeader
         icon={Terminal}
-        title={<span id="connect-claude-heading">Connect to Claude Code or Cursor</span>}
+        title={<span id="connect-claude-heading">Connect to {mcpAppsChoiceLabel()}</span>}
       />
       <DashboardPanelBody>
         <p className="max-w-3xl text-[13px] leading-5 text-dash-muted">

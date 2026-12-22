@@ -31,11 +31,11 @@ function connectBlocks(): DocsBlock[] {
         },
       ]
   const auth = oauthOn
-    ? 'When OAuth is enabled, Claude apps sign in in the browser. A request with neither a bearer token nor an API key is HTTP 401 and carries a WWW-Authenticate challenge. Claude Code and Cursor still send X-API-Key. The key must belong to the MCP plan. Keys from Free, Basic, Core, Plus, or Custom are refused. Photo calls made through OAuth also need the nutrition:vision scope.'
+    ? 'Claude.ai, Claude Desktop, and Claude mobile sign in through the browser. A request with neither a bearer token nor an API key is HTTP 401 and carries a WWW-Authenticate challenge. Claude Code and Cursor still send X-API-Key. The key must belong to the MCP plan. Keys from Free, Basic, Core, Plus, or Custom are refused. Photo calls made through OAuth also need the nutrition:vision scope.'
     : 'Claude Code and Cursor send X-API-Key on every request. The key must belong to the MCP plan. Keys from Free, Basic, Core, Plus, or Custom are refused. REST search, foods, calc, and vision return 403. Account and billing routes still work.'
   const troubleshooting = oauthOn
     ? [
-        '401 on the MCP URL while OAuth is enabled: Claude is starting sign-in. Approve the consent screen with an MCP-plan account. For Claude Code, the header name is X-API-Key.',
+        '401 on the MCP URL: Claude is starting sign-in. Approve the consent screen with an MCP-plan account. For Claude Code, the header name is X-API-Key.',
         '403 on /api/v1/search: expected. This plan is MCP only. Use the tools, or buy a REST plan.',
         'The sign-in screen says the account cannot connect: that login is not on the MCP plan. Start the trial from the MCP pricing page.',
         'The model names a food but never calls search_foods: the food_id it invents will fail. Ask it to search first.',

@@ -7,7 +7,7 @@ import { REFERENCE_DATA_CONTENT } from '@/lib/docs/content/reference-data'
 import { RATE_LIMITS_CONTENT } from '@/lib/docs/content/rate-limits'
 import { ERRORS_CONTENT } from '@/lib/docs/content/errors'
 import { MCP_CONTENT } from '@/lib/docs/content/mcp'
-import { MCP_ANNUAL_USD, MCP_MONTHLY_USD } from '@/lib/mcp/catalog'
+import { MCP_ANNUAL_USD, MCP_MONTHLY_USD, mcpAppsChoiceLabel, mcpOauthConnectEnabled } from '@/lib/mcp/catalog'
 
 export const DOCS_SECTIONS: DocsSectionMeta[] = [
   {
@@ -15,10 +15,10 @@ export const DOCS_SECTIONS: DocsSectionMeta[] = [
     title: 'Connect a calorie MCP server',
     metaTitle: 'Connect a calorie MCP server',
     description:
-      `Connect a calorie MCP in Claude Code or Cursor with an X-API-Key header. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`,
+      `Connect a calorie MCP in ${mcpAppsChoiceLabel()} with ${mcpOauthConnectEnabled() ? 'browser sign-in or an API key' : 'an X-API-Key header'}. Personal use is $${MCP_MONTHLY_USD} a month or $${MCP_ANNUAL_USD} a year.`,
     keywords: ['calorie mcp', 'connect a calorie mcp server', 'claude code mcp setup', 'mcp api key'],
-    summary: 'API key header, eight tools, limits, and photo input.',
-    dateModified: '2026-10-02',
+    summary: 'Sign-in or API key header, eight tools, limits, and photo input.',
+    dateModified: '2026-12-22',
     group: 'MCP',
   },
   {

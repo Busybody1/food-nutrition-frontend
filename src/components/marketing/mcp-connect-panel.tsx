@@ -123,7 +123,7 @@ export function McpConnectPanel({
         <p className={classes.note}>
           {tab === 'claude'
             ? mcpOauthConnectEnabled()
-              ? 'These apps sign in through the browser. The API key stays in Claude Code and Cursor.'
+              ? 'These apps sign in through the browser, so there is no key to paste. Claude Code and Cursor use an API key.'
               : 'Browser sign-in is off on this server until the API enables OAuth. Use Claude Code or Cursor with an API key.'
             : apiKey
               ? 'This config includes the key you just created. Treat it like a password.'

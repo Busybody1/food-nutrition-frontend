@@ -1,4 +1,4 @@
-import { MCP_PRODUCT_NAME } from './catalog'
+import { MCP_PRODUCT_NAME, claudeAppsConnectSentence, mcpAppsLabel } from './catalog.ts'
 
 export type McpFaq = { q: string; a: string }
 
@@ -76,7 +76,7 @@ export function buildMcpLandingJsonLd(input: {
         '@id': appId,
         name: MCP_PRODUCT_NAME,
         applicationCategory: 'HealthApplication',
-        operatingSystem: 'Claude Code, Cursor',
+        operatingSystem: mcpAppsLabel(),
         description: input.description,
         url: input.pageUrl,
         featureList: [...input.features],
@@ -110,7 +110,7 @@ export function buildMcpLandingJsonLd(input: {
         '@type': 'HowTo',
         '@id': `${input.pageUrl}#how-to-connect`,
         name: 'How to connect a calorie MCP server',
-        description: 'Connect Claude Code or Cursor to the calorie MCP server with an API key.',
+        description: `Connect the calorie MCP server to your assistant. ${claudeAppsConnectSentence()}`,
         step: input.steps.map((step, index) => ({
           '@type': 'HowToStep',
           position: index + 1,
@@ -168,7 +168,7 @@ export function buildMcpPricingJsonLd(input: {
         '@id': appId,
         name: MCP_PRODUCT_NAME,
         applicationCategory: 'HealthApplication',
-        operatingSystem: 'Claude Code, Cursor',
+        operatingSystem: mcpAppsLabel(),
         description: input.description,
         url: input.pageUrl,
         image: [input.imageUrl],
