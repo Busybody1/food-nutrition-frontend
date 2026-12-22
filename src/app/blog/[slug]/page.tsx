@@ -16,6 +16,7 @@ import { MarketingCtaBand } from '@/components/marketing/marketing-shell'
 import { Reveal } from '@/components/marketing/reveal'
 import { FaqList } from '@/components/marketing/faq-section'
 import { getBlogPost, getBlogSlugs } from '@/lib/api/blog'
+import { formatPostDate, formatUpdatedDate } from '@/lib/blog-dates-format'
 import { getRelatedLinksForText } from '@/lib/topic-clusters'
 
 export const revalidate = 300
@@ -30,13 +31,6 @@ function splitKeywords(keywords?: string | null): string[] | undefined {
     .map((k) => k.trim())
     .filter(Boolean)
   return list.length ? list : undefined
-}
-
-function formatDate(value?: string | null): string | null {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 export async function generateStaticParams() {
@@ -73,7 +67,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
   }
 
   const path = `/blog/${post.slug}`
-  const published = formatDate(post.published_at)
+  const published = formatPostDate(post.published_at)
+  const updated = formatUpdatedDate(post.published_at, post.updated_at)
   const image = OG_IMAGE_URL
 
   const articleJsonLd = buildBlogPostingJsonLd({
@@ -129,7 +124,10 @@ export default async function BlogArticlePage({ params }: PageProps) {
               {published && (
                 <p className="mt-5 flex items-center gap-2 text-sm text-mk-muted animate-rise stagger-3">
                   <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-                  Published {published}
+                  <span>
+                    Published {published}
+                    {updated && `, updated ${updated}`}
+                  </span>
                 </p>
               )}
             </div>
