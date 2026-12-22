@@ -42,3 +42,17 @@ test('food database page is the query owner and the homepage heading is not', ()
   assert.doesNotMatch(draft, /api\.calorieapi\.com/);
   assert.doesNotMatch(draft, /4M\+/);
 });
+
+test('barcode and food database pages show a real response with its fields', () => {
+  const barcodeSrc = readFileSync(join(dir, 'docs/barcode-lookup.ts'), 'utf8');
+  const viewSrc = readFileSync(join(dir, '../components/marketing/capability-page.tsx'), 'utf8');
+  const page = (slug) => {
+    const start = capabilitySrc.indexOf(`slug: '${slug}'`);
+    return capabilitySrc.slice(start, capabilitySrc.indexOf('dateModified:', start));
+  };
+  assert.match(page('barcode-nutrition-api'), /code: BARCODE_LOOKUP_EXAMPLE_JSON/);
+  assert.match(page('food-database-api'), /code: FOOD_SEARCH_RESPONSE/);
+  assert.match(barcodeSrc, /food_id: 12100439/);
+  assert.match(barcodeSrc, /field: 'food_id'/);
+  assert.match(viewSrc, /page\.responseSample\.fields\.map/);
+});

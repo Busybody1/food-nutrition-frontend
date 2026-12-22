@@ -2,19 +2,20 @@
 export const BARCODE_LOOKUP_EXAMPLE = {
   barcode: '3017620422003',
   source: 'openfoodfacts',
+  food_id: 12100439,
   product: {
     name: 'Nutella',
-    brand: 'Nutella',
-    category: 'Pâtes à tartiner aux noisettes et au cacao, en:Pâtes à tartiner',
-    generic_name: 'Pâte à tartiner aux noisettes et au cacao',
-    quantity: null,
+    brand: 'Ferrero',
+    category: null,
+    generic_name: 'Hazelnut And Cocoa Spread',
+    quantity: '400 g e',
     ingredients:
-      'sugar, palm oil, hazelnuts 13%, low-fat cocoa 7.4%, skimmed milk powder 6.6%, whey powder, emulsifiers: lecithins [soya], vanillin, gluten-free,',
+      'sugar, palm oil, HAZELNUTS (13%), skimmed MILK powder (8.7%), low-fat cocoa (7.4%), emulsifiers: lecithins (SOYA), vanillin.',
     allergens: ['milk', 'nuts', 'soybeans'],
   },
   serving: {
-    label: '100g',
-    quantity: null,
+    label: '100 g',
+    quantity: 100,
     unit: 'g',
   },
   nutrition_per_100g: {
@@ -22,14 +23,25 @@ export const BARCODE_LOOKUP_EXAMPLE = {
     protein_g: 6.3,
     carbohydrates_g: 57.5,
     fat_g: 30.9,
-    fiber_g: null,
+    fiber_g: 0,
     sugars_g: 56.3,
     saturated_fat_g: 10.6,
     salt_g: 0.107,
     sodium_g: 0.0428,
-    added_sugars_g: 38.35,
+    added_sugars_g: 52.13,
   },
-  nutrition_per_serving: null,
+  nutrition_per_serving: {
+    energy_kcal: 539,
+    protein_g: 6.3,
+    carbohydrates_g: 57.5,
+    fat_g: 30.9,
+    fiber_g: 0,
+    sugars_g: 56.3,
+    saturated_fat_g: 10.6,
+    salt_g: 0.11,
+    sodium_g: 0.04,
+    added_sugars_g: 52.13,
+  },
   micronutrients_per_100g: [],
 } as const
 
@@ -39,6 +51,10 @@ export const BARCODE_LOOKUP_FIELDS = [
     field: 'source',
     description:
       'catalog when the product is in the Calorie API database. openfoodfacts when the barcode was not in the catalog and the product was fetched from Open Food Facts for this request.',
+  },
+  {
+    field: 'food_id',
+    description: 'Food ID to store with the log entry or send to the food details endpoint. Null when the product has no ID yet.',
   },
   { field: 'product.name', description: 'Product title' },
   { field: 'product.brand', description: 'Primary brand name' },

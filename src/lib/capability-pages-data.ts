@@ -1,6 +1,7 @@
 import { API_CONFIG } from '@/lib/config/api'
 import { ENTRY_PLAN_CALLS, ENTRY_PLAN_PRICE_USD, FOOD_DATABASE_SIZE_LABEL, FREE_TIER_CALLS } from '@/lib/site'
 import type { FaqItem } from '@/lib/faq-data'
+import { BARCODE_LOOKUP_EXAMPLE_JSON, BARCODE_LOOKUP_FIELDS } from '@/lib/docs/barcode-lookup'
 import { mcpAppsChoiceLabel } from '@/lib/mcp/catalog'
 
 const API_BASE = API_CONFIG.baseURL.replace(/\/$/, '')
@@ -9,6 +10,14 @@ export type CapabilityFeature = {
   icon: 'search' | 'database' | 'zap' | 'shield' | 'chart' | 'code' | 'scan' | 'utensils' | 'heart'
   title: string
   description: string
+}
+
+export type CapabilityResponseSample = {
+  title: string
+  intro: string
+  codeTitle: string
+  code: string
+  fields: { name: string; description: string }[]
 }
 
 export type CapabilityPage = {
@@ -27,11 +36,46 @@ export type CapabilityPage = {
   faqs: FaqItem[]
   related: { label: string; href: string }[]
   extraSections?: { title: string; paragraphs: string[] }[]
+  responseSample?: CapabilityResponseSample
 
   summary: string
 
   dateModified: string
 }
+
+const FOOD_SEARCH_RESPONSE = JSON.stringify(
+  {
+    data: [
+      {
+        id: 8109922,
+        name: 'Greek Yogurt',
+        is_verified: true,
+        brand_name: 'Verified',
+        category_name: 'Dairy - Yoghurt',
+        serving_size: 150,
+        serving_unit: 'g',
+        serving: '1 Regular Pot',
+        default_portion: { grams: 150, label: '1 Regular Pot' },
+        portions_count: 9,
+        calories_100g: 80,
+        protein_100g: 9.33,
+        carbs_100g: 8.67,
+        fat_100g: 0,
+        meal: {
+          name: 'Greek Yogurt',
+          calories: 120,
+          servings: 1,
+          macros: { protein: 14, carbs: 13, fat: 0, fiber: 0, sugar: 13 },
+        },
+      },
+    ],
+    total: 1,
+    skip: 0,
+    limit: 1,
+  },
+  null,
+  2,
+)
 
 export const CAPABILITY_PAGES: CapabilityPage[] = [
   {
@@ -304,6 +348,14 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
         a: 'Retry once with a leading zero, which is the 13-digit EAN form of the same code, before showing manual search. The lookup matches the digits you send and does not try the other form for you.',
       },
     ],
+    responseSample: {
+      title: 'What a barcode lookup returns',
+      intro:
+        'This is the full response for a jar of Nutella, EAN 3017620422003. Multiply nutrition_per_100g by the grams eaten and divide by 100 to log a portion.',
+      codeTitle: '200 OK',
+      code: BARCODE_LOOKUP_EXAMPLE_JSON,
+      fields: BARCODE_LOOKUP_FIELDS.map(({ field, description }) => ({ name: field, description })),
+    },
     extraSections: [
       {
         title: 'How a barcode lookup is resolved',
@@ -335,7 +387,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       { label: 'Compare nutrition APIs', href: '/compare' },
     ],
     summary: 'UPC/EAN barcode-to-nutrition lookup with Open Food Facts fallback.',
-    dateModified: '2026-12-02',
+    dateModified: '2026-12-22',
   },
   {
     slug: 'food-database-api',
@@ -397,6 +449,22 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
         description: 'Paginated JSON (data, total, skip, limit) with stable food IDs you can cache aggressively.',
       },
     ],
+    responseSample: {
+      title: 'What a food search returns',
+      intro:
+        'This is the response for q=greek yogurt, with verified_only=true and limit=1. The nutrients and portion_nutrients arrays are left out here to keep it short.',
+      codeTitle: '200 OK',
+      code: FOOD_SEARCH_RESPONSE,
+      fields: [
+        { name: 'id', description: 'Stable food ID. Store it with the log entry, and send it to the food details endpoint.' },
+        { name: 'is_verified', description: 'True for curated entries with complete macros.' },
+        { name: 'calories_100g, protein_100g, carbs_100g, fat_100g', description: 'Values per 100 g. Scale them by the grams eaten.' },
+        { name: 'default_portion', description: 'The usual household serving, with its weight in grams.' },
+        { name: 'portions_count', description: 'How many servings the food has. The food details endpoint lists them.' },
+        { name: 'meal', description: 'The same food already scaled to the default portion.' },
+        { name: 'total, skip, limit', description: 'Paging. Raise skip by limit to get the next page.' },
+      ],
+    },
     extraSections: [
       {
         title: 'For application developers',
@@ -439,7 +507,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       { label: 'Compare nutrition APIs', href: '/compare' },
     ],
     summary: `REST search over ${FOOD_DATABASE_SIZE_LABEL}. You query it. You do not download it.`,
-    dateModified: '2026-11-26',
+    dateModified: '2026-12-22',
   },
   {
     slug: 'meal-tracking-api',
