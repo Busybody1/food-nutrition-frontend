@@ -3,6 +3,11 @@ import { ENTRY_PLAN_CALLS, ENTRY_PLAN_PRICE_USD, FOOD_DATABASE_SIZE_LABEL, FREE_
 import type { FaqItem } from '@/lib/faq-data'
 import { BARCODE_LOOKUP_EXAMPLE_JSON, BARCODE_LOOKUP_FIELDS } from '@/lib/docs/barcode-lookup'
 import { mcpAppsChoiceLabel } from '@/lib/mcp/catalog'
+import {
+  PUBLIC_DEMO_LIMIT_SENTENCE,
+  PUBLIC_DEMO_SEARCH_COMMAND,
+  PUBLIC_DEMO_SEARCH_RESPONSE,
+} from '@/lib/public-demo-example'
 
 const API_BASE = API_CONFIG.baseURL.replace(/\/$/, '')
 
@@ -15,10 +20,13 @@ export type CapabilityFeature = {
 export type CapabilityResponseSample = {
   title: string
   intro: string
+  request?: { title: string; code: string }
   codeTitle: string
   code: string
   fields: { name: string; description: string }[]
 }
+
+export type CapabilityEndpoint = { method: 'GET' | 'POST'; path: string; purpose: string }
 
 export type CapabilityPage = {
 
@@ -37,6 +45,7 @@ export type CapabilityPage = {
   related: { label: string; href: string }[]
   extraSections?: { title: string; paragraphs: string[] }[]
   responseSample?: CapabilityResponseSample
+  endpoints?: { title: string; intro: string; rows: CapabilityEndpoint[] }
 
   summary: string
 
@@ -150,6 +159,33 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
           'Cache by food ID. Paginated envelopes (data, total, skip, limit) keep a food nutrition API predictable under load.',
       },
     ],
+    responseSample: {
+      title: 'Try the nutrition API without a key',
+      intro: `Paste this into a terminal. It needs no account and no API key. ${PUBLIC_DEMO_LIMIT_SENTENCE}`,
+      request: { title: 'GET /api/v1/public/search/foods', code: PUBLIC_DEMO_SEARCH_COMMAND },
+      codeTitle: '200 OK, shortened',
+      code: PUBLIC_DEMO_SEARCH_RESPONSE,
+      fields: [
+        { name: 'calories_100g, protein_100g, carbs_100g, fat_100g', description: 'Values per 100 g. Multiply by the grams eaten and divide by 100.' },
+        { name: 'default_portion', description: 'The usual serving and its weight in grams.' },
+        { name: 'meal', description: 'The same food already scaled to that serving.' },
+        { name: 'id', description: 'Stable food ID. Save it with the log entry so you do not have to search again.' },
+      ],
+    },
+    endpoints: {
+      title: 'Nutrition API endpoints',
+      intro: `Every path starts with ${API_BASE}/api/v1 and takes your key in the X-API-Key header. To test search, suggest, barcode, food details, and the calculators without a key, add /public after /api/v1.`,
+      rows: [
+        { method: 'GET', path: '/search/foods', purpose: 'Search foods by name, brand, category, or nutrient range.' },
+        { method: 'GET', path: '/search/suggest', purpose: 'Short matches while the user is still typing.' },
+        { method: 'GET', path: '/search/barcode/{upc}', purpose: 'Turn a UPC or EAN barcode into a food with nutrition.' },
+        { method: 'GET', path: '/foods/{food_id}', purpose: 'Full nutrients and serving sizes for one food.' },
+        { method: 'GET', path: '/calc/portion', purpose: 'Scale one food to a weight in grams.' },
+        { method: 'POST', path: '/calc/recipe', purpose: 'Add up a list of food IDs and grams, with totals per serving.' },
+        { method: 'GET', path: '/calc/macros', purpose: 'Daily calorie and macro targets from age, sex, size, activity, and goal.' },
+        { method: 'POST', path: '/vision/calories', purpose: 'Estimate a meal from a food photo. Paid monthly plans only.' },
+      ],
+    },
     extraSections: [
       {
         title: 'Food nutrition API: what each plan includes',
@@ -264,7 +300,7 @@ export const CAPABILITY_PAGES: CapabilityPage[] = [
       { label: 'Compare nutrition APIs', href: '/compare' },
     ],
     summary: `REST nutrition API: search, barcode, and per-100g macros over ${FOOD_DATABASE_SIZE_LABEL}.`,
-    dateModified: '2026-12-07',
+    dateModified: '2026-12-23',
   },
   {
     slug: 'barcode-nutrition-api',

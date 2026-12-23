@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { buildPublicPageMetadata } from '@/lib/build-public-metadata'
 import { HOME_FAQ_ITEMS, IMPLEMENTATION_FAQS, buildFaqPageJsonLd } from '@/lib/faq-data'
 import { BarcodeIcon, BracketsCurlyIcon, ChartBarIcon, CodeIcon, DatabaseIcon, GiftIcon, LightningIcon, MagnifyingGlassIcon, ShieldIcon } from '@phosphor-icons/react/ssr'
+import { CapabilityCodeWindow } from '@/components/marketing/capability-code-window'
 import { LazyApiPlayground } from '@/components/marketing/lazy-api-playground'
 import { FaqSection } from '@/components/marketing/faq-section'
 import { HomeOrbitHero } from '@/components/marketing/home-hero'
@@ -33,6 +34,10 @@ import { TestimonialStack, TESTIMONIALS_TITLE } from '@/components/marketing/tes
 import { getPublicTestimonials } from '@/lib/api/testimonials'
 import { FOOD_DATABASE_SIZE_LABEL, FREE_TIER_CALLS } from '@/lib/site'
 import { capabilityPath, getCapabilityPage } from '@/lib/capability-pages-data'
+import {
+  PUBLIC_DEMO_LIMIT_SENTENCE,
+  PUBLIC_DEMO_SEARCH_COMMAND,
+} from '@/lib/public-demo-example'
 
 export const metadata: Metadata = buildPublicPageMetadata('/')
 
@@ -184,6 +189,14 @@ export default async function HomePage() {
           <MarketingProductFrame>
             <LazyApiPlayground />
           </MarketingProductFrame>
+          <div className="mt-10 md:mt-14">
+            <h3 className="text-xl font-semibold tracking-[-0.01em] text-mk-ink">Or call it from your terminal</h3>
+            <p className="marketing-body mb-5 mt-2 max-w-2xl">
+              No account and no API key. {PUBLIC_DEMO_LIMIT_SENTENCE} The reply and the full list of calls are
+              on the <SeoInlineLink href="/nutrition-api">nutrition API</SeoInlineLink> page.
+            </p>
+            <CapabilityCodeWindow title="GET /api/v1/public/search/foods" code={PUBLIC_DEMO_SEARCH_COMMAND} />
+          </div>
           <StatsBand only={['latency', 'uptime']} variant="inline" />
         </div>
       </MarketingSheet>

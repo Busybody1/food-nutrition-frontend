@@ -56,3 +56,16 @@ test('barcode and food database pages show a real response with its fields', () 
   assert.match(barcodeSrc, /field: 'food_id'/);
   assert.match(viewSrc, /page\.responseSample\.fields\.map/);
 });
+
+test('nutrition api page shows a call that needs no key and lists the endpoints', () => {
+  const demoSrc = readFileSync(join(dir, 'public-demo-example.ts'), 'utf8');
+  const start = capabilitySrc.indexOf("slug: 'nutrition-api'");
+  const page = capabilitySrc.slice(start, capabilitySrc.indexOf('dateModified:', start));
+  assert.match(page, /request: \{ title: 'GET \/api\/v1\/public\/search\/foods'/);
+  assert.match(page, /PUBLIC_DEMO_LIMIT_SENTENCE/);
+  assert.match(demoSrc, /PUBLIC_DEMO_RATE_LIMIT\.hourly/);
+  assert.doesNotMatch(demoSrc, /X-API-Key/);
+  for (const path of ['search/foods', 'search/suggest', 'search/barcode/{upc}', 'foods/{food_id}', 'vision/calories']) {
+    assert.ok(page.includes(`path: '/${path}'`), path);
+  }
+});

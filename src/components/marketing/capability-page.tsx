@@ -258,7 +258,13 @@ export function CapabilityPageView({
                 description={page.responseSample.intro}
               />
             </Reveal>
-            <Reveal delay={80} className="min-w-0">
+            <Reveal delay={80} className="min-w-0 space-y-4">
+              {page.responseSample.request && (
+                <CapabilityCodeWindow
+                  title={page.responseSample.request.title}
+                  code={page.responseSample.request.code}
+                />
+              )}
               <CapabilityCodeWindow title={page.responseSample.codeTitle} code={page.responseSample.code} />
             </Reveal>
             <div className="mt-8 overflow-hidden rounded-[22px] border border-mk-hair bg-white">
@@ -276,6 +282,41 @@ export function CapabilityPageView({
                         {field.name}
                       </th>
                       <td className="break-words px-4 py-3.5 text-mk-body sm:px-5">{field.description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </MarketingSheet>
+      )}
+
+      {page.endpoints && (
+        <MarketingSheet aria-labelledby={`capability-endpoints-${page.slug}`}>
+          <div className="container-narrow">
+            <Reveal>
+              <MarketingSectionHeader
+                id={`capability-endpoints-${page.slug}`}
+                align="left"
+                title={page.endpoints.title}
+                description={page.endpoints.intro}
+              />
+            </Reveal>
+            <div className="overflow-hidden rounded-[22px] border border-mk-hair bg-white">
+              <table className="w-full table-fixed text-sm">
+                <thead>
+                  <tr className="bg-mk-stage text-left">
+                    <th scope="col" className="w-[55%] px-4 py-3.5 font-semibold text-mk-ink sm:px-5 md:w-2/5">Call</th>
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-mk-ink sm:px-5">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {page.endpoints.rows.map((row) => (
+                    <tr key={row.path} className="border-t border-mk-hair align-top">
+                      <th scope="row" className="break-words px-4 py-3.5 text-left font-mono text-xs font-medium text-mk-ink sm:px-5">
+                        <span className="text-mk-muted">{row.method}</span> {row.path}
+                      </th>
+                      <td className="break-words px-4 py-3.5 text-mk-body sm:px-5">{row.purpose}</td>
                     </tr>
                   ))}
                 </tbody>
