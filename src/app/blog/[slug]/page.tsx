@@ -18,6 +18,8 @@ import { FaqList } from '@/components/marketing/faq-section'
 import { getBlogPost, getBlogSlugs } from '@/lib/api/blog'
 import { formatPostDate, formatUpdatedDate } from '@/lib/blog-dates-format'
 import { getRelatedLinksForText } from '@/lib/topic-clusters'
+import { getBlogCta } from '@/lib/blog-cta'
+import { MCP_ANNUAL_USD, MCP_MONTHLY_USD, mcpAppsLabel } from '@/lib/mcp/catalog'
 
 export const revalidate = 300
 export const dynamicParams = true
@@ -89,6 +91,12 @@ export default async function BlogArticlePage({ params }: PageProps) {
   const faqJsonLd = post.faq.length ? buildFaqJsonLd(post.faq) : null
   const relatedLinks = getRelatedLinksForText(`${post.title} ${post.keywords ?? ''}`, {
     excludeHref: path,
+  })
+  const cta = getBlogCta(post, {
+    foodCountLabel: FOOD_DATABASE_SIZE_LABEL,
+    mcpApps: mcpAppsLabel(),
+    mcpMonthlyUsd: MCP_MONTHLY_USD,
+    mcpAnnualUsd: MCP_ANNUAL_USD,
   })
 
   return (
@@ -189,14 +197,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
         </div>
       </article>
 
-      <MarketingCtaBand
-        title="Start building with the Calorie API"
-        description={`Get a free API key and access ${FOOD_DATABASE_SIZE_LABEL} with search, barcode lookup, and full macro data.`}
-        primaryHref="/auth/register"
-        primaryLabel="Get your free API key"
-        secondaryHref="/docs"
-        secondaryLabel="Read the docs"
-      />
+      <MarketingCtaBand {...cta} />
     </div>
   )
 }
