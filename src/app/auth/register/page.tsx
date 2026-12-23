@@ -9,6 +9,7 @@ import { isDuplicateEmailMessage } from '@/lib/api/errors'
 import { safeNextPath } from '@/lib/mcp/catalog'
 import { signupAttribution } from '@/lib/ads/attribution'
 import { trackConversion } from '@/lib/ads/conversions'
+import { trackGaEvent } from '@/lib/ads/ga-conversions'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 
 export default function RegisterPage() {
@@ -84,6 +85,8 @@ export default function RegisterPage() {
           trackConversion('calorie_api', 'trial_started', `api-signup-${result.user.id}`, {
             type: 'plan_enrollment',
           })
+        } else if (result.user?.id) {
+          trackGaEvent('sign_up', attribution.intent === 'mcp' ? 'calorie_mcp' : 'calorie_api')
         }
         const query = new URLSearchParams({ email: formData.email })
         if (nextPath) query.set('next', nextPath)

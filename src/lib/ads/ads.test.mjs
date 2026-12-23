@@ -20,6 +20,7 @@ import {
 } from './attribution-core.ts'
 import { pixelProductsForPath, pixelProductsForRoute } from './pixel-routing.ts'
 import { META_PIXEL_IDS, metaEventName } from './meta-events.ts'
+import { gaEventName } from './ga-events.ts'
 
 const NOW = 1_800_000_000_000
 
@@ -186,4 +187,10 @@ test('each product has its own Meta pixel and events map to Meta names', () => {
   assert.equal(metaEventName('calorie_api', 'order_created'), 'Purchase')
   assert.deepEqual(pixelProductsForRoute('/plans', ['lp', 'calorie-api', 'plans']), ['calorie_api'])
   assert.deepEqual(pixelProductsForPath('/checkout/start'), [])
+})
+
+test('Google Analytics tells an API sign-up apart from a Calorie MCP trial', () => {
+  assert.equal(gaEventName('calorie_api', 'trial_started'), 'sign_up')
+  assert.equal(gaEventName('calorie_mcp', 'trial_started'), 'start_trial')
+  assert.equal(gaEventName('calorie_api', 'order_created'), null)
 })
