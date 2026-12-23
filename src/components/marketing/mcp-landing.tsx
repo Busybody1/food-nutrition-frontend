@@ -20,7 +20,7 @@ import { FaqList } from '@/components/marketing/faq-section'
 import { McpConnectPanel } from '@/components/marketing/mcp-connect-panel'
 import { McpEndpointBar } from '@/components/marketing/mcp-endpoint-bar'
 import { McpTrialBar } from '@/components/marketing/mcp-trial-bar'
-import { McpTranscript } from '@/components/marketing/mcp-transcript'
+import { McpDayExample } from '@/components/marketing/mcp-day-example'
 import {
   MCP_ANNUAL_USD,
   MCP_CONNECT_STEPS,
@@ -43,12 +43,12 @@ import { FOOD_DATABASE_SIZE_LABEL } from '@/lib/site'
 import type { HeroMark } from '@/components/marketing/hero-backdrop'
 
 const USES: { icon: MarketingIcon; title: string; description: string }[] = [
-  { icon: MagnifyingGlassIcon, title: MCP_FEATURE_TITLES[0], description: 'Name a food. Get calories and a food_id.' },
-  { icon: CameraIcon, title: MCP_FEATURE_TITLES[1], description: 'You pass image_base64. The chat does not attach it.' },
-  { icon: ScalesIcon, title: MCP_FEATURE_TITLES[2], description: 'Scale that food to the grams you ate.' },
-  { icon: ForkKnifeIcon, title: MCP_FEATURE_TITLES[3], description: 'Total the ingredients, then split per serving.' },
-  { icon: BarcodeIcon, title: MCP_FEATURE_TITLES[4], description: 'UPC or EAN. A fallback if the catalog misses.' },
-  { icon: TargetIcon, title: MCP_FEATURE_TITLES[5], description: 'Calories from age, weight, and goal.' },
+  { icon: MagnifyingGlassIcon, title: MCP_FEATURE_TITLES[0], description: 'Ask "How much protein is in cottage cheese?" and get the catalog figure per 100 g.' },
+  { icon: CameraIcon, title: MCP_FEATURE_TITLES[1], description: 'In Claude Code, point it at a photo file. A picture dropped into the chat is not sent.' },
+  { icon: ScalesIcon, title: MCP_FEATURE_TITLES[2], description: 'Ask "What is in 150 g of grilled salmon?" and it scales the food to your grams.' },
+  { icon: ForkKnifeIcon, title: MCP_FEATURE_TITLES[3], description: 'List the ingredients and grams. Get the total and each serving.' },
+  { icon: BarcodeIcon, title: MCP_FEATURE_TITLES[4], description: 'Type the digits under the barcode. It checks the catalog, then Open Food Facts.' },
+  { icon: TargetIcon, title: MCP_FEATURE_TITLES[5], description: 'Give your age, sex, height, weight, activity, and goal. Get a daily target.' },
 ]
 
 const INLINE_LINK_CLASS =
@@ -89,6 +89,17 @@ export function McpLanding() {
           />
         </div>
       </MarketingSheetHero>
+
+      <MarketingSheet aria-labelledby="mcp-session-heading">
+        <div className="container-narrow">
+          <MarketingSectionHeader
+            id="mcp-session-heading"
+            title="Track calories with Claude from a catalog lookup"
+            description="Say what you ate and how much. Claude looks up each food, adds up the day, and tells you what is left."
+          />
+          <McpDayExample />
+        </div>
+      </MarketingSheet>
 
       <MarketingSheet aria-labelledby="mcp-steps-heading">
         <div className="container-narrow">
@@ -172,49 +183,36 @@ export function McpLanding() {
         </div>
       </section>
 
-      <MarketingSheet aria-labelledby="mcp-session-heading">
-        <div className="container-narrow space-y-20 md:space-y-28">
+      <MarketingSheet aria-labelledby="mcp-photo-heading">
+        <div className="container-narrow">
           <MarketingSplit
-            copy={<MarketingSplitCopy titleId="mcp-session-heading" title="Track calories with Claude from a catalog lookup" />}
+            reverse
+            copy={
+              <MarketingSplitCopy
+                titleId="mcp-photo-heading"
+                title="Estimate calories from a food photo."
+                description="Dropping a picture into the chat does not send it. Pass raw base64, no data: prefix. JPEG, PNG, or WebP, up to 2 MB."
+              />
+            }
             aside={
               <Reveal>
                 <div className="marketing-callout px-4 py-8 sm:px-8 md:py-10">
-                  <McpTranscript />
+                  <MarketingFloatCard className="mx-auto max-w-md p-5">
+                    <div className="mb-4 flex items-center gap-3">
+                      <MarketingIconDisc icon={CameraIcon} tone="violet" />
+                      <h3 className="font-mono text-[15px] font-semibold text-mk-ink">analyze_food_photo</h3>
+                    </div>
+                    <pre className="overflow-x-auto rounded-xl bg-[#0f172a] px-4 py-3 font-mono text-xs leading-relaxed text-slate-200">
+                      {`{
+  "image_base64": "<raw base64>",
+  "content_type": "image/jpeg"
+}`}
+                    </pre>
+                  </MarketingFloatCard>
                 </div>
               </Reveal>
             }
           />
-
-          <section aria-labelledby="mcp-photo-heading">
-            <MarketingSplit
-              reverse
-              copy={
-                <MarketingSplitCopy
-                  titleId="mcp-photo-heading"
-                  title="Estimate calories from a food photo."
-                  description="Dropping a picture into the chat does not send it. Pass raw base64, no data: prefix. JPEG, PNG, or WebP, up to 2 MB."
-                />
-              }
-              aside={
-                <Reveal>
-                  <div className="marketing-callout px-4 py-8 sm:px-8 md:py-10">
-                    <MarketingFloatCard className="mx-auto max-w-md p-5">
-                      <div className="mb-4 flex items-center gap-3">
-                        <MarketingIconDisc icon={CameraIcon} tone="violet" />
-                        <h3 className="font-mono text-[15px] font-semibold text-mk-ink">analyze_food_photo</h3>
-                      </div>
-                      <pre className="overflow-x-auto rounded-xl bg-[#0f172a] px-4 py-3 font-mono text-xs leading-relaxed text-slate-200">
-                        {`{
-  "image_base64": "<raw base64>",
-  "content_type": "image/jpeg"
-}`}
-                      </pre>
-                    </MarketingFloatCard>
-                  </div>
-                </Reveal>
-              }
-            />
-          </section>
         </div>
       </MarketingSheet>
 
